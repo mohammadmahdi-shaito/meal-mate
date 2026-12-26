@@ -1,0 +1,11 @@
+# Meal Mate handover
+
+Read IMPLEMENTATION_PLAN.md first. Work on feature/agentic-ai only. Use git status and git log --oneline ba57652..HEAD to reconcile phase commits. Never run scripts/smoke_test.py on user data. It changes stock, prices and login state.
+
+Baseline clean at ba57652. Baseline Maven test passed 18/18 on JDK 23 targeting release 21.
+
+## Phase 1
+
+Retained dark green and amber, improved navigation, forms and recipe cards. Removed demonstration and technical copy. Fixed Windows shell script CRLF startup failure. Maven package 18/18, node --check, 79/79 HTTP checks and Playwright Chrome at 1366 and 390 px passed on disposable MariaDB 12.3.3. Cleared inherited DB variables for fixture. Verify pinned 11.4 at final integration.
+
+Next — Implement FastAPI bridge, bounded model client and assistant view. Phases 2–8 pending.

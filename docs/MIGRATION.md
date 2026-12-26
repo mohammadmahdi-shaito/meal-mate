@@ -14,15 +14,13 @@
 | stores.php | /stores | availability, pack prices, admin edits |
 | waste.php | /waste | stats and charts, logged waste, expiry risk |
 | admin.php | /admin | accounts and login audit |
-| security.php | /security-demo | safe fictional simulation instead of real injection |
 
-CSS is byte-identical to the original. Thymeleaf recreates the original layout/classes, inline icons, page structure and responsive UI. JS retains page swapping, filters, sorting, scaler, rows, modal confirmations and toasts, adapted for Spring URLs. Some labels, date formatting and empty states differ, not a guaranteed pixel-perfect reproduction. Brand remains Pantry Planner as in original.
+Meal Mate uses Thymeleaf with progressively enhanced navigation, sorting, filters and serving controls.
 
 ## Database changes
 
 - All 14 tables, 6 views, 14 routines, 5 triggers and constraints retained. No JPA schema auto-generation, no PostgreSQL.
 - New fresh initialization omits database/table drops, demo injection, report queries and transaction demonstration mutations. Separates catalogue from fictional demo accounts/history. Archived list is populated before archive to preserve existing trigger.
-- Legacy SQL in db/original is archival only, including intentionally insecure course snippets. Do not execute original resets on real data.
 - The original two grocery-generation procedures returned a null list ID during INSERT SELECT on the tested MariaDB server. They are retained for archival/compatibility; the application instead performs the same missing-quantity SQL and inserts list/items with JDBC generated keys inside one Spring transaction. It reuses fn_missing_qty and fn_usable_stock. The cook procedure adds a locked planned-meal ownership/status check before consuming ingredients; db/migrate replaces only that procedure.
 - Individual store basket prices use original routine. Itemwise split estimates include delivery once per selected store and label incompleteness; not an exact global optimization.
 - Weekly grocery calculation uses stock usable today rather than date-by-date reservations. Substitute feasibility can overestimate shared substitutes; actual atomic cook procedure validates and rolls back on shortage.
@@ -30,7 +28,7 @@ CSS is byte-identical to the original. Thymeleaf recreates the original layout/c
 
 ## Security
 
-Spring Security authentication and role gates, bcrypt, session ID rotation, POST-only logout, CSRF on forms and REST actions, HttpOnly/SameSite cookie defaults, localhost binding, environment secrets, reduced grants, parameterized SQL, input validation, sanitized error messages and ownership checks. Demo accounts isolated to dev and classroom security page is a safe simulation. Third-party security review and deployment-level rate limiting still needed.
+Spring Security authentication and role gates, bcrypt, session ID rotation, POST-only logout, CSRF on forms and REST actions, HttpOnly/SameSite cookie defaults, localhost binding, environment secrets, reduced grants, parameterized SQL, input validation, sanitized error messages and ownership checks. Demo accounts isolated to dev. Third-party security review and deployment-level rate limiting still needed.
 
 ## AI preparation
 

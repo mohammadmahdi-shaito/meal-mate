@@ -1,5 +1,5 @@
 /* =====================================================================
-   Pantry Planner design system
+   Meal Mate design system
    One stylesheet, no framework. Tokens first, then layout, then
    components, then pages, then responsive rules.
    ===================================================================== */
@@ -318,8 +318,6 @@ table.tbl { width: 100%; border-collapse: separate; border-spacing: 0; font-size
 .divider { height: 1px; background: var(--line); margin: 18px 0; }
 .tag-list { display: flex; flex-wrap: wrap; gap: 6px; }
 code { font-family: var(--mono); font-size: 12.5px; background: var(--gray-50); padding: 2px 6px; border-radius: 6px; }
-pre.code { margin: 0; font-family: var(--mono); font-size: 12.5px; background: #12201a; color: #d9eadf; padding: 14px 16px; border-radius: var(--r); white-space: pre-wrap; word-break: break-all; line-height: 1.55; }
-pre.code .k { color: #8fd6ad; }
 
 /* ---------------------------------------------------------------------
    Pages
@@ -412,18 +410,6 @@ pre.code .k { color: #8fd6ad; }
 .ci-qty { font-size: 13px; color: var(--muted); }
 .ci-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
 .ci-actions .input-sm { width: 140px; }
-
-/* security demo */
-.attack-presets { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-.result-card { border-top: 4px solid var(--line); }
-.result-card.danger { border-top-color: var(--red); }
-.result-card.safe { border-top-color: var(--brand); }
-.result-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
-.result-head .stat-ic { width: 36px; height: 36px; }
-.result-count { margin-top: 12px; font-size: 13px; font-weight: 600; }
-.result-count.bad { color: var(--red); }
-.result-count.good { color: var(--brand); }
-.mini-label { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; font-weight: 600; color: var(--muted); margin: 14px 0 6px; }
 
 /* ---------------------------------------------------------------------
    Responsive
@@ -537,8 +523,6 @@ a.chip { text-decoration: none; }
 .store-tab small { color: var(--muted); font-size: 12.5px; }
 .store-tab:hover { text-decoration: none; border-color: var(--brand); }
 .store-tab.active { border-color: var(--brand); box-shadow: 0 0 0 2px var(--brand-50); }
-.demo-box { margin-top: 14px; font-size: 13.5px; color: var(--ink-2); }
-.demo-box summary { cursor: pointer; font-weight: 600; margin-bottom: 8px; }
 .input-sm { height: 34px; padding: 0 8px; }
 
 
@@ -572,11 +556,6 @@ a.chip { text-decoration: none; }
 .nav { gap: 4px; }
 .nav a { padding: 7px 10px; color: #c9d6ce; }
 .nav a .ic { box-sizing: content-box; padding: 7px; border-radius: 10px; background: rgba(255, 255, 255, .06); color: var(--tile, #f2b84b); transition: background var(--t), color var(--t); }
-.nav a:nth-child(5n+1) { --tile: #f2b84b; }
-.nav a:nth-child(5n+2) { --tile: #7bd3a0; }
-.nav a:nth-child(5n+3) { --tile: #ff9f7a; }
-.nav a:nth-child(5n+4) { --tile: #7db7ff; }
-.nav a:nth-child(5n+5) { --tile: #c9a7ff; }
 .nav a:hover { background: rgba(255, 255, 255, .05); }
 .nav a.active { background: #1f2d25; color: #f2b84b; font-weight: 600; }
 .nav a.active .ic { background: #f2b84b; color: #1a1305; }
@@ -626,6 +605,31 @@ select.input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://ww
 .modal { background: rgba(5, 9, 7, .7); }
 .scrim { background: rgba(5, 9, 7, .6); }
 .loadbar { background: linear-gradient(90deg, #f2b84b, #ffd37f); }
-pre.code { background: #0b110e; border: 1px solid var(--line); }
-pre.code .k { color: #f2b84b; }
 code { background: var(--gray-50); }
+
+/* Shared layout, readable forms and keyboard navigation */
+body { line-height: 1.55; }
+h1,h2,h3,.brand { line-height: 1.2; letter-spacing: -.025em; overflow-wrap: anywhere; }
+main { max-width: 1480px; margin-inline: auto; width: 100%; }
+.sidebar { overflow-y: auto; }
+.nav a .ic { color: var(--muted); }
+.nav a.active .ic { color: var(--ink); background: transparent; }
+.nav a.active { box-shadow: inset 3px 0 var(--brand); }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
+.recipe-grid { grid-template-columns: repeat(auto-fill,minmax(min(100%,285px),1fr)); }
+.recipe-card { display: flex; flex-direction: column; gap: 12px; padding: 22px; }
+.recipe-card .recipe-foot { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); }
+.recipe-card .recipe-meta { margin: 0; gap: 12px; flex-wrap: wrap; }
+.recipe-card .goal { margin: 0 0 8px; }
+.hero h2 { font-size: clamp(24px,3vw,34px); max-width: 23ch; }
+.card,.stack,.field,.slot>div,.titles,.content { min-width: 0; }
+.slot b,.plain-list li,.card-head h2 { overflow-wrap: anywhere; }
+@media(max-width:860px) {
+  body:not(.nav-open) .sidebar { visibility: hidden; }
+  .topbar,.card-head,.table-tools,.inline-form { flex-wrap: wrap; }
+  .top-actions { flex-wrap: wrap; }
+  .topbar .titles { flex: 1 1 130px; }
+  .input { font-size: 16px; }
+  .week-grid { grid-template-columns: repeat(auto-fill,minmax(min(100%,260px),1fr)); }
+  .recipe-card { padding: 16px; }
+}

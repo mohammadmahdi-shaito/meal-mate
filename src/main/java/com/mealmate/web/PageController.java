@@ -32,7 +32,7 @@ public class PageController {
     public static String error(Exception e){if(e instanceof IllegalArgumentException||e instanceof NoSuchElementException)return e.getMessage();if(e instanceof org.springframework.dao.DuplicateKeyException)return "That value or meal slot already exists.";return "The operation could not be completed. Check the supplied details and available stock.";}
     private void catalogue(Model m){m.addAttribute("ingredients",kitchen.ingredients());}
     @GetMapping("/") String home(@AuthenticationPrincipal MealPrincipal p){return p!=null?"redirect:/pantry":"redirect:/login";}
-    @GetMapping("/login") String login(@AuthenticationPrincipal MealPrincipal p,Model m){if(p!=null)return "redirect:/pantry";return page(m,"login","Sign in","Welcome to Pantry Planner.");}
+    @GetMapping("/login") String login(@AuthenticationPrincipal MealPrincipal p,Model m){if(p!=null)return "redirect:/pantry";return page(m,"login","Sign in","Welcome to Meal Mate.");}
     @PostMapping("/register") String register(@RequestParam Map<String,String> p,RedirectAttributes flash,HttpServletRequest request,HttpServletResponse response){
         try{
             var user=accounts.register(p.get("name"),p.get("email"),p.get("password"),p.get("goal"));
@@ -84,7 +84,7 @@ public class PageController {
             return go("/recipe?id="+rid+"&servings="+sv,f,"You already have everything. No list needed.");
         }catch(IllegalArgumentException|DataAccessException|NoSuchElementException e){return fail(rid>0?"/recipe?id="+rid+"&servings="+sv:"/recipes",f,e);}
     }
-    @GetMapping("/recipe-new") String newRecipe(Model m){catalogue(m);return page(m,"recipe-new","New recipe","Saved as one transaction: the recipe and all its ingredients, or nothing.");}
+    @GetMapping("/recipe-new") String newRecipe(Model m){catalogue(m);return page(m,"recipe-new","New recipe","Share a recipe with the community.");}
     @PostMapping("/recipe-new") String newRecipeAction(@RequestParam Map<String,String> p,@RequestParam(name="ing[]") List<String> ings,@RequestParam(name="qty[]") List<String> quantities,RedirectAttributes f){
         try{var ids=new ArrayList<Integer>();var q=new ArrayList<BigDecimal>();if(ings.size()!=quantities.size()||ings.size()>30)throw new IllegalArgumentException("Check ingredient rows.");
             for(int i=0;i<ings.size();i++){if(ings.get(i).isBlank()&&quantities.get(i).isBlank())continue;ids.add(id(ings.get(i)));q.add(quantity(quantities.get(i)));}
@@ -134,14 +134,13 @@ public class PageController {
         @SuppressWarnings("unchecked") var monthly=(List<Map<String,Object>>)w.get("months");
         var months=new LinkedHashMap<String,Integer>();
         for(int i=5;i>=0;i--){var ym=YearMonth.now().minusMonths(i);months.put(ym.getMonth().getDisplayName(java.time.format.TextStyle.SHORT,Locale.ENGLISH),monthly.stream().filter(r->ym.toString().equals(r.get("month"))).mapToInt(r->number(r.get("batches_wasted"))).sum());}
-        m.addAttribute("chart",months);m.addAttribute("maxMonth",Math.max(1,months.values().stream().mapToInt(x->x).max().orElse(1)));return page(m,"waste","Waste insights","Every expired batch you discard is logged automatically by a database trigger.");
+        m.addAttribute("chart",months);m.addAttribute("maxMonth",Math.max(1,months.values().stream().mapToInt(x->x).max().orElse(1)));return page(m,"waste","Waste insights","See what goes unused and plan your next shop.");
     }
     @GetMapping("/admin") String admin(Model m){var users=accounts.adminUsers();m.addAttribute("users",users);m.addAttribute("log",accounts.loginLog());return page(m,"admin","Administration",users.size()+" accounts · last 15 sign-in attempts");}
-    @GetMapping("/security-demo") String securityDemo(Model m){return page(m,"security-demo","SQL injection demo","A safe simulation with fictional data; no vulnerable query is executed.");}
     @ExceptionHandler({NoSuchElementException.class,IllegalArgumentException.class})
     @ResponseStatus(org.springframework.http.HttpStatus.BAD_REQUEST)
     String invalid(Exception e,Model m){m.addAttribute("problem",error(e));return page(m,"problem","Unable to open this page","");}
     @ExceptionHandler(DataAccessException.class)
     @ResponseStatus(org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE)
-    String database(DataAccessException e,Model m){m.addAttribute("problem","Database operation unavailable. Verify configuration and database availability.");return page(m,"problem","Unable to open this page","");}
+    String database(DataAccessException e,Model m){m.addAttribute("problem","We couldn’t load this page. Please try again later.");return page(m,"problem","Unable to open this page","");}
 }

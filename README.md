@@ -1,6 +1,6 @@
-# Meal Mate — Pantry Planner (Spring Boot migration)
+# Meal Mate
 
-Migration of the COE418 Pantry Planner PHP backend to Java 21 / Spring Boot 3.5.7, preserving MariaDB, recipes, pantry, shopping logic and the original style. No PHP, XAMPP, Node, or separate frontend build is needed.
+Manage pantry batches, plan meals and compare grocery costs. Built with Spring Boot, Java 21 and MariaDB.
 
 ## Quick start — Windows, no Docker
 
@@ -120,9 +120,9 @@ Open http://localhost:8080. Stop with docker compose down (retains data). Never 
 ## Existing database
 
 1. Stop the old app. Back up original data using mariadb-dump with --routines --triggers --events.
-2. Do NOT run db/original/01_schema.sql or the fresh initializer against an existing schema. Original SQL is archival (classroom examples include destructive SQL and demo credentials).
+2. Do not use the fresh initializer against an existing schema.
 3. Confirm original enhanced schema (14 tables, 6 views, 14 routines, 5 triggers). Review and apply db/migrate/01_replace_procedures.sql as DBA against a backup/test copy. It replaces only the cooking procedure, not tables/rows. The two original grocery-generation procedures are retained; the Java service implements that flow transactionally because their legacy INSERT SELECT failed in the tested environment. DDL auto-commits.
-4. Create a new restricted application account and grant permissions as above. Rotate legacy database credentials. Disable old demo users and stop legacy PHP hosting, especially security.php. The old known demo password does not work outside dev.
+4. Create a new restricted application account and grant permissions as above. Rotate legacy database credentials. Disable old demo users and stop legacy PHP hosting. The old known demo password does not work outside dev.
 5. Set DB_URL, DB_USER, DB_PASSWORD and start the app.
 
 ## Troubleshooting

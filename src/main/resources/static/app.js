@@ -1,5 +1,5 @@
 /* =====================================================================
-   Pantry Planner front-end behaviour (vanilla JS, no dependencies)
+   Meal Mate front-end behaviour (vanilla JS, no dependencies)
    Progressive enhancement: every page and form works without this file.
    With it: no full page reloads, toasts, confirmation dialogs, loading
    states, live validation, sortable / searchable tables, live recipe
@@ -115,7 +115,7 @@
     if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     if (a.target || a.hasAttribute('download') || a.dataset.noSwap !== undefined) return;
     const url = new URL(a.href, location.href);
-    if (url.origin !== location.origin || !/^\/(?:pantry|recipes|recipe|recipe-new|week|lists|stores|waste|ingredients|use-first|security-demo|admin)?$/.test(url.pathname)) return;
+    if (url.origin !== location.origin || !/^\/(?:pantry|recipes|recipe|recipe-new|week|lists|stores|waste|ingredients|use-first|admin)?$/.test(url.pathname)) return;
     if (url.pathname === location.pathname && url.search === location.search && url.hash) return;
     e.preventDefault();
     visit(url.href);
@@ -181,8 +181,9 @@
   document.addEventListener('click', (e) => {
     if (e.target.closest('[data-toggle-nav]')) document.body.classList.toggle('nav-open');
     else if (e.target.closest('[data-close-nav]')) document.body.classList.remove('nav-open');
+    $('[data-toggle-nav]')?.setAttribute('aria-expanded', String(document.body.classList.contains('nav-open')));
   });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.body.classList.remove('nav-open'); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('nav-open')) { document.body.classList.remove('nav-open'); const btn = $('[data-toggle-nav]'); btn?.setAttribute('aria-expanded','false'); btn?.focus(); } });
   window.addEventListener('scroll', () => {
     const t = $('.topbar'); t && t.classList.toggle('scrolled', window.scrollY > 4);
   }, { passive: true });
@@ -318,12 +319,6 @@
   document.addEventListener('change', (e) => {
     const form = e.target.closest('form[data-autosubmit]');
     if (form && e.target.matches('select, input[type=checkbox]')) form.requestSubmit();
-  });
-
-  /* ---------------- small helpers ---------------- */
-  document.addEventListener('click', (e) => {
-    const f = e.target.closest('[data-fill]');
-    if (f) { const t = $(f.dataset.target); if (t) { t.value = f.dataset.fill; t.focus(); } }
   });
 
   /* ---------------- boot ---------------- */

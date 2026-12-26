@@ -41,8 +41,6 @@ This test **modifies** inventory, recipes, store prices, meal plans and login re
 - page /lists
 - page /stores
 - page /waste
-- page /security-demo
-- page /security-demo?title=Hummus
 - page /admin
 - page /stores
 - admin page denied to user
