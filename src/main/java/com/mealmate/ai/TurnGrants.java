@@ -16,6 +16,7 @@ class TurnGrants {
         final int owner;
         final Instant expires = Instant.now().plusSeconds(40);
         int calls;
+        final Map<String,Object> results = new ConcurrentHashMap<>();
         Grant(int owner) { this.owner = owner; }
     }
 
@@ -38,6 +39,8 @@ class TurnGrants {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         return grant;
     }
+
+    Map<String,Object> results(String key) { return grants.get(key).results; }
 
     void close(String key) { grants.remove(key); }
 }

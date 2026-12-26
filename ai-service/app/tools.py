@@ -27,7 +27,27 @@ class Dates(Empty):
     end: date
 
 
+class Filters(Empty):
+    required: list[str] = []
+    exclude: list[str] = []
+    allergies: list[str] = []
+    diets: list[str] = []
+    taste: list[str] = []
+    cuisine: list[str] = []
+    difficulty: list[str] = []
+    minKcal: PositiveInt | None = None
+    maxKcal: PositiveInt | None = None
+    maxMinutes: PositiveInt | None = None
+    pantryOnly: bool = False
+
+
+class Recommend(Empty):
+    filters: Filters
+    servings: int | None = Field(default=None, ge=1, le=100)
+
+
 REGISTRY = {
+    "recommend": (Recommend, "Use for recipe requests. Lowercase ingredient names, inclusive limits. Explain gaps. Never relax allergies, exclusions or diets."),
     "get_pantry": (Empty, "Current batches, units and expiry."),
     "get_expiring_ingredients": (Window, "Expiring batches within days."),
     "get_use_first_recipes": (Window, "Recipes using expiring ingredients."),

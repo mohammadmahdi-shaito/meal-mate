@@ -26,7 +26,10 @@ class AssistantApi {
     Map<String,Object> ask(@AuthenticationPrincipal MealPrincipal user, @Valid @RequestBody Prompt input) {
         String key = grants.open(user.account().id());
         try {
-            return Map.of("answer", client.ask(input.message(), key));
+            var answer = client.ask(input.message(), key);
+            var data = new java.util.LinkedHashMap<>(grants.results(key));
+            data.put("answer",answer);
+            return data;
         } catch (RuntimeException e) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);
         } finally {

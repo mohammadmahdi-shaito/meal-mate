@@ -5,6 +5,31 @@
     if (cls) node.className = cls;
     return node;
   }
+  function cards(thread, results) {
+    if (!results.length) thread.append(el('p','No eligible recipes. Some catalogue details may be unverified.','bubble'));
+    for (const c of results) {
+      const r = c.recipe, card = el('article',null,'card');
+      const link = el('a',r.title);
+      link.href = '/recipe?id='+r.recipe_id+'&servings='+c.servings;
+      const heading = el('h3');
+      heading.append(link);
+      card.append(heading, el('p', c.gaps.length ? 'Alternative · '+c.gaps.join(' · ') : 'Matches your filters'));
+      card.append(el('p',r.calories_per_serving+' kcal per serving ('+r.calorie_source+' source) · '+
+        (r.prep_minutes ? r.prep_minutes+' min ('+r.source+')' : 'Prep time unknown')+' · '+c.servings+' servings','muted'));
+      card.append(el('p','On hand — '+(c.available.map(i=>i.name+' '+i.have+' '+i.base_unit).join(', ') || 'None')));
+      card.append(el('p','Missing — '+(c.missing.map(i=>i.name+' '+i.missing+' '+i.base_unit).join(', ') || 'Nothing')));
+      for (const swap of c.swaps) card.append(el('p',swap.ingredient+' → '+swap.substitute+' × '+swap.ratio+' ('+swap.available+' '+swap.base_unit+' on hand)'));
+      const add = el('button','Add to meal plan','btn btn-soft');
+      add.type = 'button';
+      add.onclick = () => {
+        const input = document.querySelector('#question');
+        input.value = 'Plan recipe #'+r.recipe_id+' for '+c.servings+' servings on ';
+        input.focus();
+      };
+      card.append(add);
+      thread.append(card);
+    }
+  }
   document.addEventListener('click', e => {
     if (!e.target.matches('[data-prompt]')) return;
     const input = document.querySelector('#question');
@@ -29,6 +54,7 @@
       if (!response.ok) throw new Error(response.status);
       const result = await response.json();
       thread.append(el('p',result.answer,'bubble'));
+      if (result.cards) cards(thread,result.cards);
       input.value = '';
     } catch (error) {
       const errors = {429:'Please wait a minute before trying again.',401:'Please sign in again.',403:'Refresh the page and try again.'};

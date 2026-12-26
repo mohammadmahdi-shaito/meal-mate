@@ -640,3 +640,5 @@ main { max-width: 1480px; margin-inline: auto; width: 100%; }
 .chat textarea.input { display:block; min-height:78px; margin-top:8px; resize:vertical; }
 .bubble { background:var(--surface); max-width:90%; width:fit-content; padding:14px 18px; margin-bottom:14px; border-radius:16px 16px 16px 3px; white-space:pre-wrap; overflow-wrap:anywhere; }
 .bubble.mine { background:var(--good-50); margin-left:auto; border-radius:16px 16px 3px 16px; }
+
+#thread .card { margin-block:12px; display:grid; gap:10px; overflow-wrap:anywhere; }

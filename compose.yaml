@@ -11,6 +11,7 @@ services:
     volumes:
       - database:/var/lib/mysql
       - ./db/init/01_schema_catalog.sql:/docker-entrypoint-initdb.d/01_schema_catalog.sql:ro
+      - ./db/migrate/02_recipe_metadata.sql:/docker-entrypoint-initdb.d/02_recipe_metadata.sql:ro
       - ./db/demo/02_demo.sql:/opt/mealmate-demo.sql:ro
       - ./db/app-grants.sql:/opt/mealmate-grants.sql:ro
       - ./scripts/03-local-init.sh:/docker-entrypoint-initdb.d/03-local-init.sh:ro

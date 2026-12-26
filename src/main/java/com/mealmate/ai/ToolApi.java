@@ -17,7 +17,10 @@ class ToolApi {
     private final TurnGrants grants;
     private final KitchenService kitchen;
 
-    ToolApi(@Value("${AI_SERVICE_SECRET:}") String secret, TurnGrants grants, KitchenService kitchen) {
+    private final Recommendations recommendations;
+
+    ToolApi(@Value("${AI_SERVICE_SECRET:}") String secret, TurnGrants grants, KitchenService kitchen, Recommendations recommendations) {
+        this.recommendations = recommendations;
         this.secret = secret;
         this.grants = grants;
         this.kitchen = kitchen;
@@ -57,6 +60,11 @@ class ToolApi {
             case "get_meal_plan" -> {
                 fields(args,"start","end");
                 yield minimal(kitchen.plan(uid,LocalDate.parse(args.path("start").asText()),LocalDate.parse(args.path("end").asText())));
+            }
+            case "recommend" -> {
+                var cards = recommendations.find(uid,args);
+                grant.results.put("cards",cards);
+                yield cards;
             }
             default -> throw new IllegalArgumentException();
         };

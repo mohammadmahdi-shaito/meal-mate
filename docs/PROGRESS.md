@@ -21,3 +21,9 @@ Next — Implement narrow read callback using grant and service credentials. Pha
 Eight read tools use closed schemas, per-turn limits, service authentication and owner-bound callbacks. Only internal POST is exempt from browser CSRF. Java 22/22 and Python 4/4 passed including identity spoof rejection and mocked tool loop. Recheck end to end in phase 8.
 
 Next — Add sourced catalogue metadata and ranked recommendation cards. Phases 4–8 pending.
+
+## Phase 4
+
+Migration 02 adds nullable recipe metadata with provenance, no inferred safety labels. Recommendations rank matching catalogue rows with explicit gaps, strict allergy, diet, exclusion and stock filters. Java 24/24, Python 4/4, JS syntax passed. Applied 02 with test grants to populated disposable database, 12 recipe rows and 8 accounts readable. Unknown metadata limits strict search.
+
+Next — Implement chronological allocation, ranked planning, editable previews and shopping totals. Phases 5–8 pending.

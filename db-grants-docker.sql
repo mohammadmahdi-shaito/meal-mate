@@ -21,4 +21,4 @@ GRANT SELECT ON pantry_db_enhanced.v_plan_day_calories TO 'mealmate_app'@'%';
 GRANT SELECT ON pantry_db_enhanced.v_waste_monthly TO 'mealmate_app'@'%';
 GRANT SELECT ON pantry_db_enhanced.v_waste_by_ingredient TO 'mealmate_app'@'%';
 GRANT EXECUTE ON pantry_db_enhanced.* TO 'mealmate_app'@'%';
-
+GRANT SELECT ON pantry_db_enhanced.recipe_metadata TO 'mealmate_app'@'%';
