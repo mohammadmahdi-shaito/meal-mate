@@ -15,3 +15,9 @@ Next — Implement FastAPI bridge, bounded model client and assistant view. Phas
 Added private FastAPI with optional HTTPS provider, Spring client, per-account rate limits, timeouts, ephemeral grants, chat shell and separate Docker networks. Java 20/20, Python 2/2 (TestClient deprecation warning), JS syntax and Compose config passed. No live model tested. Grants require single Spring instance until shared state is configured.
 
 Next — Implement narrow read callback using grant and service credentials. Phases 3–8 pending.
+
+## Phase 3
+
+Eight read tools use closed schemas, per-turn limits, service authentication and owner-bound callbacks. Only internal POST is exempt from browser CSRF. Java 22/22 and Python 4/4 passed including identity spoof rejection and mocked tool loop. Recheck end to end in phase 8.
+
+Next — Add sourced catalogue metadata and ranked recommendation cards. Phases 4–8 pending.
