@@ -5,6 +5,41 @@
     if (cls) node.className = cls;
     return node;
   }
+  function preview(thread,plan) {
+    const box = el('section',null,'card');
+    box.append(el('h2','Meal plan preview'));
+    const days = el('div',null,'week-grid');
+    const groups = new Map();
+    for (const m of plan.meals) {
+      if (!groups.has(m.date)) {
+        const day = el('section',null,'day');
+        day.append(el('h3', new Date(m.date+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})));
+        groups.set(m.date,day);
+        days.append(day);
+      }
+      const meal = el('details');
+      meal.append(el('summary',m.type+' · '+m.title+' × '+m.servings+(m.cooked?' · cooked':m.planId?' · existing':'')));
+      for (const item of m.needs) {
+        meal.append(el('p',item.name+' · '+item.required+' '+item.unit+' · pantry '+item.fromPantry+' · missing '+item.missing));
+        for (const swap of item.swaps) meal.append(el('p','Uses '+swap.quantity+' '+swap.unit+' '+swap.name));
+      }
+      groups.get(m.date).append(meal);
+    }
+    box.append(days,el('h3','Shopping list'+(plan.createList?' · save with plan':' · preview only')));
+    const list = el('ul',null,'plain-list');
+    for (const i of plan.shopping) list.append(el('li',i.name+' · '+i.quantity+' '+i.unit));
+    if (!plan.shopping.length) list.append(el('li','Nothing missing'));
+    box.append(list);
+    const q = plan.estimate;
+    if (q.lines.length) {
+      const prices = el('details');
+      prices.append(el('summary',(q.complete?'Estimated total':'Partial estimate')+' $'+q.total.toFixed(2)+' including $'+q.delivery.toFixed(2)+' delivery'));
+      for (const l of q.lines) prices.append(el('p',l.ingredient+' · '+l.packs+' packs at '+l.offer.name+' · $'+l.cost.toFixed(2)+' · '+l.offer.source+' · '+l.offer.updated));
+      box.append(prices);
+    }
+    if (!q.complete || plan.overBudget) box.append(el('p',q.complete?'Above your budget. Ask for a cheaper plan.':'Prices are incomplete. Budget cannot be verified.','alert alert-warn'));
+    thread.append(box);
+  }
   function cards(thread, results) {
     if (!results.length) thread.append(el('p','No eligible recipes. Some catalogue details may be unverified.','bubble'));
     for (const c of results) {

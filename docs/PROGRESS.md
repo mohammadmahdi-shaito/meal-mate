@@ -27,3 +27,9 @@ Next — Add sourced catalogue metadata and ranked recommendation cards. Phases 
 Migration 02 adds nullable recipe metadata with provenance, no inferred safety labels. Recommendations rank matching catalogue rows with explicit gaps, strict allergy, diet, exclusion and stock filters. Java 24/24, Python 4/4, JS syntax passed. Applied 02 with test grants to populated disposable database, 12 recipe rows and 8 accounts readable. Unknown metadata limits strict search.
 
 Next — Implement chronological allocation, ranked planning, editable previews and shopping totals. Phases 5–8 pending.
+
+## Phase 5
+
+Inventory.java tracks dated batches using decimal per-meal rounding and shared swap balances. Manual weekly lists now check future expiry without optional swaps. Planner ranks chronologically, fills slots and supports pins and removals. Budget estimates use whole packs and delivery. Heuristic ranking does not guarantee globally lowest cost. Java 27/27, Python 5/5 and JS syntax passed including 600 g demand, 400 g stock, 200 g shortage, expiry, swaps, rounding and requested meals.
+
+Next — Add transactional proposals, revalidation and confirmation. Phases 6–8 pending.

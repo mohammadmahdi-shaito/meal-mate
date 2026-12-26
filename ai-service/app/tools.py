@@ -1,4 +1,5 @@
 import json
+from typing import Literal
 from datetime import date
 import httpx
 from pydantic import BaseModel, ConfigDict, Field, PositiveInt
@@ -46,7 +47,32 @@ class Recommend(Empty):
     servings: int | None = Field(default=None, ge=1, le=100)
 
 
+Slot = Literal["breakfast", "lunch", "dinner", "snack"]
+
+
+class Fixed(Empty):
+    date: date
+    type: Slot
+    recipeId: PositiveInt
+
+
+class Plan(Dates):
+    slots: list[Slot] = Field(max_length=4)
+    servings: int = Field(ge=1, le=100)
+    filters: Filters
+    requested: list[PositiveInt] = []
+    fixed: list[Fixed] = []
+    avoidRecipes: list[PositiveInt] = []
+    remove: list[PositiveInt] = []
+    allowSwaps: bool = False
+    budget: float | None = Field(default=None, ge=0)
+    preferCheap: bool = False
+    reduceWaste: bool = True
+    createList: bool = False
+
+
 REGISTRY = {
+    "plan": (Plan, "Generate or revise meal and shopping preview. Resolve recipe IDs first. slots fills every day. Use fixed for pinned meals or individual additions with slots empty. remove only explicit existing plan IDs."),
     "recommend": (Recommend, "Use for recipe requests. Lowercase ingredient names, inclusive limits. Explain gaps. Never relax allergies, exclusions or diets."),
     "get_pantry": (Empty, "Current batches, units and expiry."),
     "get_expiring_ingredients": (Window, "Expiring batches within days."),

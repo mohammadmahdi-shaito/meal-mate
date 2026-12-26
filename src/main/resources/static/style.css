@@ -642,3 +642,5 @@ main { max-width: 1480px; margin-inline: auto; width: 100%; }
 .bubble.mine { background:var(--good-50); margin-left:auto; border-radius:16px 16px 3px 16px; }
 
 #thread .card { margin-block:12px; display:grid; gap:10px; overflow-wrap:anywhere; }
+#thread .day { padding:14px; background:var(--surface-2); border-radius:12px; }
+#thread summary { cursor:pointer; margin-block:8px; color:var(--brand); }

@@ -12,7 +12,7 @@ class ToolApiTest {
     final TurnGrants grants = new TurnGrants();
     final String key = grants.open(5), secret = "t".repeat(36);
     final KitchenService kitchen = mock(KitchenService.class);
-    final ToolApi api = new ToolApi(secret,grants,kitchen,null);
+    final ToolApi api = new ToolApi(secret,grants,kitchen,null,null);
     ToolApi.Call call(String name, Map<String,Object> args) {
         return new ToolApi.Call(name,new ObjectMapper().valueToTree(args));
     }
