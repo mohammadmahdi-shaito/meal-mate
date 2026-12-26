@@ -633,3 +633,10 @@ main { max-width: 1480px; margin-inline: auto; width: 100%; }
   .week-grid { grid-template-columns: repeat(auto-fill,minmax(min(100%,260px),1fr)); }
   .recipe-card { padding: 16px; }
 }
+
+.chat { max-width: 940px; margin: auto; }
+.chat h2 { margin-bottom: 8px; }
+.chat-actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:12px; }
+.chat textarea.input { display:block; min-height:78px; margin-top:8px; resize:vertical; }
+.bubble { background:var(--surface); max-width:90%; width:fit-content; padding:14px 18px; margin-bottom:14px; border-radius:16px 16px 16px 3px; white-space:pre-wrap; overflow-wrap:anywhere; }
+.bubble.mine { background:var(--good-50); margin-left:auto; border-radius:16px 16px 3px 16px; }

@@ -9,3 +9,9 @@ Baseline clean at ba57652. Baseline Maven test passed 18/18 on JDK 23 targeting 
 Retained dark green and amber, improved navigation, forms and recipe cards. Removed demonstration and technical copy. Fixed Windows shell script CRLF startup failure. Maven package 18/18, node --check, 79/79 HTTP checks and Playwright Chrome at 1366 and 390 px passed on disposable MariaDB 12.3.3. Cleared inherited DB variables for fixture. Verify pinned 11.4 at final integration.
 
 Next — Implement FastAPI bridge, bounded model client and assistant view. Phases 2–8 pending.
+
+## Phase 2
+
+Added private FastAPI with optional HTTPS provider, Spring client, per-account rate limits, timeouts, ephemeral grants, chat shell and separate Docker networks. Java 20/20, Python 2/2 (TestClient deprecation warning), JS syntax and Compose config passed. No live model tested. Grants require single Spring instance until shared state is configured.
+
+Next — Implement narrow read callback using grant and service credentials. Phases 3–8 pending.

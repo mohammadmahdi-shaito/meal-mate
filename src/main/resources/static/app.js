@@ -115,7 +115,7 @@
     if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     if (a.target || a.hasAttribute('download') || a.dataset.noSwap !== undefined) return;
     const url = new URL(a.href, location.href);
-    if (url.origin !== location.origin || !/^\/(?:pantry|recipes|recipe|recipe-new|week|lists|stores|waste|ingredients|use-first|admin)?$/.test(url.pathname)) return;
+    if (url.origin !== location.origin || !/^\/(?:pantry|recipes|recipe|recipe-new|week|lists|stores|waste|ingredients|use-first|assistant|admin)?$/.test(url.pathname)) return;
     if (url.pathname === location.pathname && url.search === location.search && url.hash) return;
     e.preventDefault();
     visit(url.href);

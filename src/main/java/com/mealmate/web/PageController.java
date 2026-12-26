@@ -136,6 +136,7 @@ public class PageController {
         for(int i=5;i>=0;i--){var ym=YearMonth.now().minusMonths(i);months.put(ym.getMonth().getDisplayName(java.time.format.TextStyle.SHORT,Locale.ENGLISH),monthly.stream().filter(r->ym.toString().equals(r.get("month"))).mapToInt(r->number(r.get("batches_wasted"))).sum());}
         m.addAttribute("chart",months);m.addAttribute("maxMonth",Math.max(1,months.values().stream().mapToInt(x->x).max().orElse(1)));return page(m,"waste","Waste insights","See what goes unused and plan your next shop.");
     }
+    @GetMapping("/assistant") String assistant(Model m){return page(m,"assistant","AI Assistant","Recipes, meal plans and shopping help");}
     @GetMapping("/admin") String admin(Model m){var users=accounts.adminUsers();m.addAttribute("users",users);m.addAttribute("log",accounts.loginLog());return page(m,"admin","Administration",users.size()+" accounts · last 15 sign-in attempts");}
     @ExceptionHandler({NoSuchElementException.class,IllegalArgumentException.class})
     @ResponseStatus(org.springframework.http.HttpStatus.BAD_REQUEST)

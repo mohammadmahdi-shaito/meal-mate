@@ -19,7 +19,7 @@ public class PageAdvice {
         model.addAttribute("today",java.time.LocalDate.now());
         model.addAttribute("nav",List.of(
             List.of("/pantry","Pantry","pantry"),List.of("/recipes","Recipes","recipes"),
-            List.of("/use-first","Use it first","flame"),List.of("/week","Weekly plan","calendar"),
+            List.of("/assistant","AI Assistant","chef"),List.of("/use-first","Use it first","flame"),List.of("/week","Weekly plan","calendar"),
             List.of("/lists","Grocery lists","cart"),List.of("/stores","Stores & prices","store"),
             List.of("/waste","Waste insights","chart"),List.of("/ingredients","Ingredients","box")));
         try{

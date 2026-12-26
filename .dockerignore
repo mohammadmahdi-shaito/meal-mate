@@ -4,3 +4,6 @@ target
 db
 docs
 scripts
+
+ai-service
+.env.*

@@ -5,7 +5,7 @@ Approved for feature/agentic-ai starting at ba57652. Preserve existing data, Spr
 ## Sequence and verification
 
 1. [x] Professional Meal Mate branding. Remove the demonstration route, template, navigation and technical copy. Test existing forms, login, roles, CSRF, mobile layouts and route removal.
-2. Private FastAPI integration. Configurable function-calling LLM, bounded client, service authentication, error handling, assistant page, Compose and health checks. Mock provider success and outages.
+2. [x] Private FastAPI integration. Configurable function-calling LLM, bounded client, service authentication, error handling, assistant page, Compose and health checks. Mock provider success and outages.
 3. Scoped read tools. Spring resolves the user from a short-lived grant. Validate arguments, scope, expiry, untrusted data and limits. Test pantry, expiry, recipe, substitution, rescue and plan tools and denial paths.
 4. Recommendations. Add optional sourced metadata, deterministic multi-filter search, hard exclusions and transparent partial matches. Test missing data, restrictions and inactive recipes. Render linked cards.
 5. Weekly planning. Combine existing and requested meals, clarify ambiguity, fill slots, support revisions and show calendar and consolidated grocery preview. Test 600 g minus 400 g, date-sensitive stock, serving rounding, substitutions and no double use.

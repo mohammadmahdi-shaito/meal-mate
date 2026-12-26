@@ -1,0 +1,19 @@
+<th:block th:fragment="content" xmlns:th="http://www.thymeleaf.org">
+<section class="chat stack" id="assistant">
+  <div class="card">
+    <h2>What’s on the menu?</h2>
+    <p class="muted">Your messages and relevant kitchen details may be sent to the configured AI provider. Leave out sensitive personal information.</p>
+    <div class="chat-actions">
+      <button class="chip" data-prompt>Plan my week</button>
+      <button class="chip" data-prompt>What expires soon?</button>
+      <button class="chip" data-prompt>Find a recipe I can cook</button>
+    </div>
+  </div>
+  <div id="thread" role="log" aria-label="Conversation"></div>
+  <form class="card" data-no-swap id="ask">
+    <th:block th:replace="~{layout :: csrf}"></th:block>
+    <label for="question">Message Meal Mate</label>
+    <textarea class="input" rows="2" id="question" required maxlength="2000" placeholder="Ask about a recipe or plan a meal…"></textarea>
+    <div class="chat-actions"><button class="btn">Send</button><span role="status" id="thinking"></span></div>
+  </form>
+</section></th:block>

@@ -4,3 +4,10 @@ target/
 .idea/
 .vscode/
 db/original/
+
+.env.*
+!.env.example
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
