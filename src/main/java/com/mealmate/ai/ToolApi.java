@@ -20,7 +20,9 @@ class ToolApi {
     private final Recommendations recommendations;
 
     private final Planner planner;
-    ToolApi(@Value("${AI_SERVICE_SECRET:}") String secret, TurnGrants grants, KitchenService kitchen, Recommendations recommendations, Planner planner) {
+    private final Proposals proposals;
+    ToolApi(@Value("${AI_SERVICE_SECRET:}") String secret, TurnGrants grants, KitchenService kitchen, Recommendations recommendations, Planner planner, Proposals proposals) {
+        this.proposals = proposals;
         this.planner = planner;
         this.recommendations = recommendations;
         this.secret = secret;
@@ -75,6 +77,13 @@ class ToolApi {
                 yield Map.of("scheduled",plan.meals().stream().map(m->List.of(m.date(),m.type(),m.recipeId(),m.title())).toList(),
                     "shopping",plan.shopping(),"overBudgetOrIncomplete",plan.overBudget());
             }
+            case "propose_action" -> {
+                var action=proposals.action(uid,args);
+                grant.results.put("action",action);
+                grant.results.put("actionInput",args);
+                yield action;
+            }
+            case "ingredients" -> { fields(args); yield kitchen.ingredients(); }
             default -> throw new IllegalArgumentException();
         };
     }

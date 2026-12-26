@@ -22,5 +22,6 @@ function Import-Sql([string]$path) {
 }
 Import-Sql (Join-Path $root "db/init/01_schema_catalog.sql")
 Import-Sql (Join-Path $root "db/migrate/02_recipe_metadata.sql")
+Import-Sql (Join-Path $root "db/migrate/03_proposals.sql")
 if ($Demo) { Import-Sql (Join-Path $root "db/demo/02_demo.sql") }
 Write-Host "Initialization complete. Create the restricted mealmate_app user and run db/app-grants.sql as documented in README.md."

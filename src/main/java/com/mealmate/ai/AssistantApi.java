@@ -15,9 +15,18 @@ class AssistantApi {
     private final AssistantClient client;
     private final TurnGrants grants;
 
-    AssistantApi(AssistantClient client, TurnGrants grants) {
+    private final Proposals proposals;
+    AssistantApi(AssistantClient client, TurnGrants grants, Proposals proposals) {
+        this.proposals=proposals;
         this.client = client;
         this.grants = grants;
+    }
+
+    @PostMapping("/proposals/{id}/{decision:confirm|cancel}")
+    Map<String,Object> decide(@AuthenticationPrincipal MealPrincipal user,@PathVariable java.util.UUID id,
+                              @PathVariable String decision) {
+        try { return proposals.decide(user.account().id(),id.toString(),decision.equals("confirm")); }
+        catch (RuntimeException e) { throw new ResponseStatusException(HttpStatus.CONFLICT); }
     }
 
     record Prompt(@NotBlank @Size(max=2000) String message) {}
@@ -29,6 +38,7 @@ class AssistantApi {
             var answer = client.ask(input.message(), key);
             var data = new java.util.LinkedHashMap<>(grants.results(key));
             data.put("answer",answer);
+            proposals.offer(user.account().id(),data);
             return data;
         } catch (RuntimeException e) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);

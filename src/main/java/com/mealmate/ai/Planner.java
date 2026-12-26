@@ -27,7 +27,7 @@ class Planner {
     record Slot(LocalDate date,String type) {}
     record Meal(LocalDate date,String type,int recipeId,String title,int servings,int planId,boolean cooked,List<Inventory.Need> needs) {}
     record Plan(List<Meal> meals,List<Inventory.Use> shopping,Basket.Estimate estimate,BigDecimal budget,
-                boolean overBudget,List<Integer> remove,boolean createList) {}
+                boolean overBudget,List<Meal> remove,boolean createList) {}
     record Option(Recipe recipe,Inventory stock,List<Inventory.Need> needs,double score) {}
 
     static List<Integer> ids(JsonNode args,String field) {
@@ -61,6 +61,11 @@ class Planner {
         BigDecimal budget=args.has("budget")?decimal(args.get("budget").asText(),BigDecimal.ZERO,new BigDecimal("99999999")):null;
         var existing=indexed(kitchen.plan(uid,start,end));
         var remove=ids(args,"remove");
+        List<Meal> removed=new ArrayList<>();
+        existing.forEach((slot,row)->{
+            if(remove.contains(number(row.get("plan_id")))) removed.add(new Meal(slot.date,slot.type,number(row.get("recipe_id")),
+                row.get("title").toString(),number(row.get("servings")),number(row.get("plan_id")),false,List.of()));
+        });
         for(int id:remove) if (!existing.entrySet().removeIf(e -> number(e.getValue().get("plan_id"))==id &&
                 !yes(e.getValue().get("is_cooked")))) throw new IllegalArgumentException();
         Map<Slot,Integer> fixed=new HashMap<>();
@@ -124,7 +129,7 @@ class Planner {
         if (!requested.isEmpty() || meals.isEmpty() && remove.isEmpty()) throw new IllegalArgumentException();
         var quote=prices.quote(stock.shopping());
         return new Plan(meals,stock.shopping(),quote,budget,budget!=null && (!quote.complete() ||
-            quote.total().compareTo(budget)>0),remove,args.path("createList").asBoolean());
+            quote.total().compareTo(budget)>0),removed,args.path("createList").asBoolean());
     }
 
     static List<Inventory.Need> apply(Inventory stock,LocalDate date,Recipe recipe,int servings,boolean swaps) {

@@ -33,3 +33,9 @@ Next — Implement chronological allocation, ranked planning, editable previews 
 Inventory.java tracks dated batches using decimal per-meal rounding and shared swap balances. Manual weekly lists now check future expiry without optional swaps. Planner ranks chronologically, fills slots and supports pins and removals. Budget estimates use whole packs and delivery. Heuristic ranking does not guarantee globally lowest cost. Java 27/27, Python 5/5 and JS syntax passed including 600 g demand, 400 g stock, 200 g shortage, expiry, swaps, rounding and requested meals.
 
 Next — Add transactional proposals, revalidation and confirmation. Phases 6–8 pending.
+
+## Phase 6
+
+Migration 03 introduces 15-minute owner-scoped proposals and sp_cook_confirmed using existing deduction routines inside the caller transaction. Locked serializable decisions compare rebuilt previews and consume a proposal once. Moved Docker grants to the end after an initialization test exposed ordering. Java 30/30 and Python 5/5 passed. scripts/assistant_test.py passed against Spring, FastAPI scripted provider and fresh MariaDB 11.4, including seven dinners, CSRF, outage, foreign, concurrent, duplicate, cancelled and stale decisions plus actual cooking. No real provider used.
+
+Next — Persist per-owner history, support context revisions and price tools. Phases 7–8 pending.

@@ -71,7 +71,17 @@ class Plan(Dates):
     createList: bool = False
 
 
+class Action(Empty):
+    kind: Literal["add", "use", "expiry", "cook"]
+    id: PositiveInt
+    quantity: float | None = Field(default=None, gt=0)
+    expiry: date | None = None
+    allowSwaps: bool | None = None
+
+
 REGISTRY = {
+    "ingredients": (Empty, "Catalogue IDs and base units for pantry additions."),
+    "propose_action": (Action, "One preview per turn. For add use ingredient ID and base quantity. For use or expiry use batch ID. For cook use existing plan ID. Omit unused fields. No writes."),
     "plan": (Plan, "Generate or revise meal and shopping preview. Resolve recipe IDs first. slots fills every day. Use fixed for pinned meals or individual additions with slots empty. remove only explicit existing plan IDs."),
     "recommend": (Recommend, "Use for recipe requests. Lowercase ingredient names, inclusive limits. Explain gaps. Never relax allergies, exclusions or diets."),
     "get_pantry": (Empty, "Current batches, units and expiry."),

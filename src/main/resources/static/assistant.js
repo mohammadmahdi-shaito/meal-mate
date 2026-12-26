@@ -8,6 +8,7 @@
   function preview(thread,plan) {
     const box = el('section',null,'card');
     box.append(el('h2','Meal plan preview'));
+    for (const old of plan.remove) box.append(el('p','Remove '+old.date+' '+old.type+' · '+old.title,'alert alert-warn'));
     const days = el('div',null,'week-grid');
     const groups = new Map();
     for (const m of plan.meals) {
@@ -38,6 +39,50 @@
       box.append(prices);
     }
     if (!q.complete || plan.overBudget) box.append(el('p',q.complete?'Above your budget. Ask for a cheaper plan.':'Prices are incomplete. Budget cannot be verified.','alert alert-warn'));
+    thread.append(box);
+  }
+  function review(thread, result) {
+    if (result.plan) preview(thread,result.plan);
+    if (result.cards) cards(thread,result.cards);
+    if (result.action) {
+      const a = result.action, card = el('section', null, 'card');
+      card.append(el('h3',a.label),el('p',a.quantity+(a.expiry?' · expires '+a.expiry:'')));
+      for (const n of a.deductions) {
+        card.append(el('p',n.name+' · deduct '+n.fromPantry+' '+n.unit));
+        for (const swap of n.swaps) card.append(el('p','Deduct '+swap.name+' · '+swap.quantity+' '+swap.unit));
+      }
+      thread.append(card);
+    }
+    if (!result.proposalId) return;
+    const box = el('div',null,'card');
+    const status = el('p','Review these changes. This proposal expires after 15 minutes.');
+    const controls = el('div',null,'chat-actions');
+    for (const decision of ['confirm','cancel']) {
+      const btn = el('button',decision==='confirm'?'Confirm changes':'Cancel',decision==='confirm'?'btn':'btn btn-ghost');
+      btn.onclick = async () => {
+        controls.querySelectorAll('button').forEach(b=>b.disabled=true);
+        try {
+          const res = await fetch('/api/assistant/proposals/'+result.proposalId+'/'+decision,{
+            method:'POST', headers:{'X-CSRF-TOKEN':document.querySelector('#ask').elements._csrf.value}
+          });
+          if (!res.ok) throw new Error();
+          const data = await res.json();
+          controls.replaceChildren();
+          status.textContent = data.status==='confirmed'?'Changes saved.':'Cancelled. No changes made.';
+          if (data.status==='confirmed') {
+            for (const [url,title] of [['/week','View plan'],['/pantry','View pantry'],['/lists','View lists']]) {
+              const link = el('a',title,'btn btn-soft');
+              link.href=url==='/lists' && data.listId ? url+'?id='+data.listId : url;
+              controls.append(link);
+            }
+          }
+        } catch {
+          status.textContent='Unable to verify this proposal. Check current data and ask for a fresh preview.';
+        }
+      };
+      controls.append(btn);
+    }
+    box.append(status,controls);
     thread.append(box);
   }
   function cards(thread, results) {
@@ -89,7 +134,7 @@
       if (!response.ok) throw new Error(response.status);
       const result = await response.json();
       thread.append(el('p',result.answer,'bubble'));
-      if (result.cards) cards(thread,result.cards);
+      review(thread,result);
       input.value = '';
     } catch (error) {
       const errors = {429:'Please wait a minute before trying again.',401:'Please sign in again.',403:'Refresh the page and try again.'};
