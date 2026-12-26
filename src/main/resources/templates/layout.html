@@ -8,8 +8,8 @@
 <script th:if="${user!=null}" src="/assistant.js" defer></script>
 </head>
 <body><a class="skip" href="#main">Skip to content</a>
-<div class="shell">
-  <aside class="sidebar" id="sidebar">
+<div class="shell" th:classappend="${user==null?'guest':''}">
+  <aside th:if="${user!=null}" class="sidebar" id="sidebar">
     <a class="brand" th:href="${user != null ? '/pantry' : '/login'}"><span class="brand-mark" th:utext="${@fmt.icon('leaf',20)}"></span><span>Meal <b>Mate</b></span></a>
     <nav th:if="${user!=null}" class="nav" aria-label="Main">
       <a th:each="n : ${nav}" th:href="${n[0]}" th:classappend="${active==n[0]?'active':''}" th:attr="aria-current=${active==n[0]?'page':null}"><th:block th:utext="${@fmt.icon(n[2],20)}"></th:block><span th:text="${n[1]}"></span></a>
@@ -20,14 +20,14 @@
         <th:block th:replace="~{layout :: csrf}"></th:block>
         <button type="submit" class="me" title="Sign out" style="width:100%;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer"><span class="avatar" th:text="${@fmt.initials(user.name())}"></span><span class="me-txt"><b th:text="${user.name()}"></b><small th:text="${(user.admin()?'Administrator':user.goal()+' kcal / day')+' · sign out'}"></small></span><th:block th:utext="${@fmt.icon('logout',16)}"></th:block></button>
       </form>
-      <a th:if="${user==null}" class="me" href="/login"><span class="avatar" th:utext="${@fmt.icon('users',16)}"></span><span class="me-txt"><b>Sign in</b></span></a>
     </div>
   </aside>
   <div class="scrim" data-close-nav></div>
   <div class="content">
     <header class="topbar">
-      <button class="icon-btn menu-btn" data-toggle-nav aria-label="Open menu" aria-controls="sidebar" aria-expanded="false" th:utext="${@fmt.icon('menu',20)}"></button>
-      <div class="titles"><h1 th:text="${title}"></h1><p class="sub" th:if="${!#strings.isEmpty(subtitle)}" th:text="${subtitle}"></p></div>
+      <a th:if="${user==null}" href="/login" class="brand"><span class="brand-mark" th:utext="${@fmt.icon('leaf',20)}"></span><span>Meal <b>Mate</b></span></a>
+      <button th:if="${user!=null}" class="icon-btn menu-btn" data-toggle-nav aria-label="Open menu" aria-controls="sidebar" aria-expanded="false" th:utext="${@fmt.icon('menu',20)}"></button>
+      <div class="titles" th:if="${user!=null}"><h1 th:text="${title}"></h1><p class="sub" th:if="${!#strings.isEmpty(subtitle)}" th:text="${subtitle}"></p></div>
       <div class="top-actions">
         <a th:if="${page=='pantry'}" aria-label="What can I cook?" class="btn btn-ghost" href="/recipes?can_cook=1"><th:block th:utext="${@fmt.icon('recipes',16)}"></th:block><span>What can I cook?</span></a>
         <a th:if="${page=='recipes'}" class="btn" aria-label="New recipe" href="/recipe-new"><th:block th:utext="${@fmt.icon('plus',16)}"></th:block><span>New recipe</span></a>
@@ -41,7 +41,7 @@
       <noscript><div th:if="${message!=null}" class="alert" th:classappend="${messageType=='err'?'alert-err':'alert-ok'}" th:text="${message}"></div></noscript>
       <th:block th:replace="~{${page} :: content}"></th:block>
     </main>
-    <footer class="foot">Meal Mate</footer>
+    <footer th:if="${user!=null}" class="foot">Meal Mate</footer>
   </div>
 </div>
 <div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>

@@ -1,13 +1,14 @@
 <th:block th:fragment="content" xmlns:th="http://www.thymeleaf.org">
 <section class="chat stack" id="assistant">
-  <div class="card">
-    <h2>What’s on the menu?</h2>
+  <div class="card chat-start">
+    <div class="card-head"><h2>What’s on the menu?</h2>
+      <button type="button" id="clear-chat" class="btn btn-ghost btn-sm">Clear history</button>
+    </div>
     <p class="muted">Your messages and relevant kitchen details may be sent to the configured AI provider. Leave out sensitive personal information. History is kept for up to 30 days.</p>
-    <div class="chat-actions">
-      <button type="button" id="clear-chat" class="btn btn-ghost">Clear history</button>
-      <button class="chip" data-prompt>Plan my week</button>
-      <button class="chip" data-prompt>What expires soon?</button>
-      <button class="chip" data-prompt>Find a recipe I can cook</button>
+    <div class="suggestions">
+      <button type="button" data-prompt><span th:utext="${@fmt.icon('calendar',22)}"></span>Plan my week</button>
+      <button type="button" data-prompt><span th:utext="${@fmt.icon('clock',22)}"></span>What expires soon?</button>
+      <button type="button" data-prompt><span th:utext="${@fmt.icon('recipes',22)}"></span>Find a recipe I can cook</button>
     </div>
   </div>
   <div id="thread" role="log" aria-label="Conversation"></div>

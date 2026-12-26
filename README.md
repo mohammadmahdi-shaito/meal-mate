@@ -1,153 +1,108 @@
 # Meal Mate
 
-Manage pantry batches, plan meals and compare grocery costs. Built with Spring Boot, Java 21 and MariaDB.
+Track pantry batches, plan meals, use ingredients before they expire and compare grocery baskets. The optional assistant creates reviewable meal plans from your catalogue and pantry.
 
-## Quick start — Windows, no Docker
+Java 21, Spring Boot 3.5.7, Spring Security, JDBC, Thymeleaf, MariaDB 11.4 and Python 3.12 with FastAPI. No frontend build is required.
 
-### 1. Install requirements
+## Quick start with Docker Desktop and Windows PowerShell
 
-- Java 21 (JDK for rebuilding; Java 21 runtime is sufficient for included prebuilt launcher).
-- MariaDB Server 10.11 or 11.4 (tested with 11.4.5); install the MariaDB client too. Start the MariaDB Windows service. Default port 3306. The installer asks for an administrator password.
-- PowerShell, browser. Internet needed for first Maven build, not for bundled prebuilt runtime.
-
-Unzip the entire archive to C:\Projects\MealMate_SpringBoot or another normal directory. Open PowerShell in the folder containing pom.xml.
+For a **new local installation**, open PowerShell at the repository root. For existing data read the upgrade section first. Shell environment variables take precedence over values in .env.
 
 ~~~powershell
-java -version
-mariadb --version
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+notepad .env
 ~~~
 
-If a command is missing, add its installation's bin directory to PATH and reopen PowerShell. Verify that Java is version 21.
-
-### 2. Initialize a NEW database (one time)
-
-**If you already have the original project's database with user data, skip this and see Existing database below.** The initializer refuses schemas containing objects.
-
-For a local demo:
+Replace both database placeholders with different long random secrets. Set AI_SERVICE_SECRET to another random value of at least 32 characters. Generate a new value for each secret with the following PowerShell command.
 
 ~~~powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\Initialize-Database.ps1 -Demo
+[guid]::NewGuid().ToString("N") + [guid]::NewGuid().ToString("N")
 ~~~
 
-For a clean database with only built-in ingredients, recipes, substitutions and sample store prices, omit -Demo. The script prompts for your MariaDB administrator password when checking/importing. If the client is not on PATH (adjust installed version/path):
+For the assistant, configure LLM_MODEL, LLM_API_KEY and LLM_BASE_URL for a trusted HTTPS Chat Completions endpoint supporting structured tool calls and max_completion_tokens. LLM_PROVIDER selects the openai-compatible adapter. The default base URL is https://api.openai.com/v1. Leave credentials empty to use the core application without AI. Sending a message with a live key may incur provider charges.
+
+Keep MEALMATE_DEMO=false and APP_PROFILE empty for normal use. For a separate fictional development installation only, enable the demo flag and set APP_PROFILE=dev **before** creating a new volume. Never enable this profile for real users.
 
 ~~~powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\Initialize-Database.ps1 -MariaDb "C:\Program Files\MariaDB 11.4\bin\mariadb.exe" -Demo
+docker compose config --quiet
+docker compose up --build -d --wait
+docker compose ps
 ~~~
 
-The database name remains pantry_db_enhanced. If the import fails partway, inspect the error and restore a backup or create a separate empty database rather than rerunning blindly. The initializer never drops any tables.
-
-### 3. Create the application DB account
-
-Open the MariaDB client as administrator:
+Open [Meal Mate](http://127.0.0.1:8080) and register. If the port is busy, set WEB_PORT=18082 in .env and use [the alternate address](http://127.0.0.1:18082). All containers default to UTC. Choose a common IANA APP_TIMEZONE for your deployment. Only Spring publishes a loopback port. The AI service and MariaDB have separate networks.
 
 ~~~powershell
+docker compose logs --tail 80 web ai db
+docker compose down
+~~~
+
+Stopping retains the data volume. Never remove a populated volume. Changing DB_PASSWORD after initialization does not rotate the stored database password.
+
+## Existing installation
+
+1. Stop application writes. Back up the database including routines, triggers and events. Verify you can restore to an isolated test instance.
+2. Confirm the existing enhanced schema and database name pantry_db_enhanced. Do not use the fresh initializer or import the catalogue again. For older installations review db/migrate/01_replace_procedures.sql and [migration notes](docs/MIGRATION.md).
+3. As a DBA, use the MariaDB client to source these files in order. Use actual absolute paths. Do this first on the restored copy. The scripts create new tables and a procedure. DDL can auto-commit.
+
+~~~sql
+SOURCE C:/Projects/meal-mate/db/migrate/02_recipe_metadata.sql
+SOURCE C:/Projects/meal-mate/db/migrate/03_proposals.sql
+SOURCE C:/Projects/meal-mate/db/migrate/04_history.sql
+SOURCE C:/Projects/meal-mate/db/app-grants.sql
+~~~
+
+The final file targets mealmate_app at localhost. Substitute db-grants-docker.sql for the private Docker account at %. Review and adjust host grants for other environments. Existing Compose volumes do not rerun initialization. Verify counts and access, then start the updated services. Roll back code separately and keep additive tables intact. Restore a tested backup if data recovery is needed.
+
+## Windows development without Docker
+
+Install JDK 21, MariaDB with client, and Python 3.12. For an **empty database only**, use the initializer. It refuses schemas containing tables.
+
+~~~powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\Initialize-Database.ps1
 mariadb -u root -p
 ~~~
 
-At the SQL prompt (substitute your own unique long password; never use root as the web application user):
+Create the restricted account once in MariaDB using a unique password. Adjust the path.
 
 ~~~sql
-CREATE USER 'mealmate_app'@'localhost' IDENTIFIED BY 'REPLACE_WITH_YOUR_UNIQUE_PASSWORD';
-SOURCE C:/Projects/MealMate_SpringBoot/db/app-grants.sql
+CREATE USER 'mealmate_app'@'localhost' IDENTIFIED BY 'REPLACE_WITH_UNIQUE_SECRET';
+SOURCE C:/Projects/meal-mate/db/app-grants.sql
 EXIT;
 ~~~
 
-Adjust the absolute path in SOURCE (forward slashes). The grants allow the needed reads, selected writes and routine execution, not schema changes. For remote hosting configure matching account/host, network restrictions and TLS.
-
-### 4. Configure the Java application
-
-In PowerShell, from the folder containing pom.xml:
+Set environment variables in each terminal. The local processes do not automatically read .env. Use the same high-entropy AI_SERVICE_SECRET in both. For Spring run the following in the first terminal.
 
 ~~~powershell
-$env:DB_URL="jdbc:mariadb://localhost:3306/pantry_db_enhanced"
-$env:DB_USER="mealmate_app"
-$env:DB_PASSWORD=Read-Host "Enter the app database password"
-# Only if you installed the optional demo data:
-$env:SPRING_PROFILES_ACTIVE="dev"
-~~~
-
-For real-user mode remove dev (Remove-Item Env:SPRING_PROFILES_ACTIVE -ErrorAction SilentlyContinue). Runtime configuration does not embed database passwords.
-
-### 5. Run the supplied prebuilt launcher
-
-~~~powershell
-java -jar .\dist\meal-mate.jar
-~~~
-
-Open http://localhost:8080. Leave the terminal open and press Ctrl+C to stop. Keep the JAR together with its sibling dist/lib directory.
-
-If you installed demo SQL and enabled dev:
-
-| Local account | Email | Password |
-|---|---|---|
-| Populated pantry | demo.1@mealmate.test | Pantry#2026 |
-| Administrator | demo.admin@mealmate.test | Pantry#2026 |
-| Another user | demo.2@mealmate.test | Pantry#2026 |
-
-Fictional local-only data. Demo credentials are disabled outside dev. For real-user mode, use registration. To create an admin, an authorized DBA promotes a registered user through a database update; there is no public role-promotion endpoint.
-
-### 6. Build from source or develop
-
-Official Maven Wrapper scripts pin Maven 3.9.11. A Java **JDK** 21 is needed, not just a runtime. Set JAVA_HOME if necessary.
-
-~~~powershell
-.\mvnw.cmd -v
-.\mvnw.cmd clean test
+$env:DB_URL = "jdbc:mariadb://localhost:3306/pantry_db_enhanced"
+$env:DB_USER = "mealmate_app"
+function Read-MealMateSecret($label) {
+    [System.Net.NetworkCredential]::new("",(Read-Host $label -AsSecureString)).Password
+}
+$env:DB_PASSWORD = Read-MealMateSecret "Database password"
+$env:AI_SERVICE_SECRET = Read-MealMateSecret "Service secret"
 .\mvnw.cmd package
 java -jar .\target\meal-mate-1.0.0.jar
 ~~~
 
-Or run .\mvnw.cmd spring-boot:run with the same environment variables. The Maven build is configured to repackage a standalone JAR. The prebuilt dist/ launcher is a separate Java distribution that uses the bundled runtime libraries. Unit tests exercise validation and authorization without needing a live DB.
-
-## Docker Compose alternative
-
-Requires Docker Desktop with Compose and WSL2. Creates MariaDB and Spring Boot containers with persistent database volume, private DB access, and web access restricted to localhost.
+In the second terminal, set the provider model, service secret and API key. Replace credentials using your secret manager or masked prompts.
 
 ~~~powershell
-Copy-Item .env.example .env
-notepad .env
+Set-Location ai-service
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+$env:SPRING_TOOL_URL = "http://127.0.0.1:8080/internal/ai/tools"
+$env:LLM_MODEL = Read-Host "Model name"
+$env:AI_SERVICE_SECRET = [System.Net.NetworkCredential]::new("",(Read-Host "Service secret" -AsSecureString)).Password
+$env:LLM_API_KEY = [System.Net.NetworkCredential]::new("",(Read-Host "Provider key" -AsSecureString)).Password
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --no-access-log
 ~~~
 
-Set both passwords to unique long secrets. For local demo only, set MEALMATE_DEMO=true and APP_PROFILE=dev before first start. Otherwise keep them false/blank.
+## Operating boundaries
 
-~~~powershell
-docker compose up --build
-~~~
+- The catalogue contains sample nutrition and prices. Preparation, taste and safety metadata may be unknown. Review ingredient labels and substitutions. The assistant cannot certify dietary or medical safety.
+- Planning simulates stock. Confirming a plan saves meals and an optional list. Only cooking consumes stock. Editing a saved plan does not rewrite previously purchased groceries.
+- The web, database and AI health checks test service availability. They do not spend provider credits or certify model compatibility.
+- Before public exposure, configure TLS reverse proxy, SECURE_COOKIE=true, private tool routing, trusted proxy limits, strong secret storage and rotation, production database grants, backups and restore drills. Verify privacy notices, retention, provider processing terms and user consent. Run a dependency and security assessment. Do not expose /internal/ to public traffic.
+- This configuration targets one web instance. Distributed deployments need shared sessions, grants and quotas. The model may misinterpret requests. Review every proposed change.
 
-Open http://localhost:8080. Stop with docker compose down (retains data). Never use docker compose down -v unless you explicitly intend to delete the database volume. Initialization only runs against a fresh volume. Use a separate clean production environment. Inspect logs with docker compose logs web db. Docker was unavailable for live verification here.
-
-## Existing database
-
-1. Stop the old app. Back up original data using mariadb-dump with --routines --triggers --events.
-2. Do not use the fresh initializer against an existing schema.
-3. Confirm original enhanced schema (14 tables, 6 views, 14 routines, 5 triggers). Review and apply db/migrate/01_replace_procedures.sql as DBA against a backup/test copy. It replaces only the cooking procedure, not tables/rows. The two original grocery-generation procedures are retained; the Java service implements that flow transactionally because their legacy INSERT SELECT failed in the tested environment. DDL auto-commits.
-4. Create a new restricted application account and grant permissions as above. Rotate legacy database credentials. Disable old demo users and stop legacy PHP hosting. The old known demo password does not work outside dev.
-5. Set DB_URL, DB_USER, DB_PASSWORD and start the app.
-
-## Troubleshooting
-
-| Problem | Fix |
-|---|---|
-| Java not found or class version error | Install Java 21 and add bin to PATH. |
-| Maven cannot find compiler | Install JDK 21, set JAVA_HOME. |
-| Access denied for DB user | Check password, host grant, DB_USER, DB_URL. |
-| Communications link failure | Start MariaDB and confirm port. |
-| Unknown table or routine | Initialize empty DB or upgrade enhanced schema. |
-| Demo login fails | Both demo seed and dev profile required. |
-| Account temporarily locked | Wait 5 minutes after 5 failed attempts. |
-| Port 8080 occupied | Stop other app or set $env:PORT="8081" and visit localhost:8081. |
-| Maven download fails | Check internet/Maven Central, or use dist/ launcher. |
-| Docker DB unhealthy | Check passwords and logs, do not delete populated volume. |
-
-## Architecture
-
-Browser (HTML, original CSS/JS, Thymeleaf) → Spring MVC controllers and authenticated REST API → KitchenService and Accounts (validation/ownership) → KitchenRepository and Db (parameterized JDBC) → MariaDB (views, functions, triggers, stored procedures).
-
-Spring Security controls sessions, authentication, roles and CSRF. Future AI integration should use authenticated API endpoints with user authorization rather than give an LLM database credentials. No agent included.
-
-See docs/API.md, docs/MIGRATION.md and docs/TESTING.md.
-
-## Deployment boundary
-
-This package targets localhost. Before public deployment enable HTTPS with reverse proxy, SECURE_COOKIE=true, production mode only, dedicated DB secrets, account/IP rate limiting and registration abuse controls, backups and security review. Sample prices and nutrition metadata are illustrative, not live data.
+See [architecture](docs/AI_ARCHITECTURE.md), [tools](docs/AI_TOOLS.md), [API](docs/API.md), [testing](docs/TESTING.md), [changed files](docs/CHANGES.md), [plan](docs/IMPLEMENTATION_PLAN.md) and [handover](docs/PROGRESS.md).

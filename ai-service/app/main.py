@@ -1,10 +1,17 @@
 import asyncio
 import secrets
 from fastapi import FastAPI, Header, HTTPException
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from . import agent, config
 from .schemas import Turn
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid(request, error):
+    return JSONResponse(status_code=422, content={"detail": "Invalid request"})
 
 
 @app.get("/health")

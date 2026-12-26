@@ -9,6 +9,7 @@
     const box = el('section',null,'card');
     box.append(el('h2',plan.comparison?'Store comparison':'Meal plan preview'));
     for (const old of plan.remove) box.append(el('p','Remove '+old.date+' '+old.type+' · '+old.title,'alert alert-warn'));
+    if (plan.budget!=null) box.append(el('p','Budget · USD '+plan.budget.toFixed(2)));
     const days = el('div',null,'week-grid');
     const groups = new Map();
     for (const m of plan.meals) {
@@ -71,7 +72,10 @@
   }
   document.addEventListener('meal:page',restore);
   function review(thread, result) {
-    if (result.plan) preview(thread,result.plan);
+    if (result.plan) {
+      preview(thread,result.plan);
+      if (result.planInput?.preferVegetarian) thread.append(el('p','Meat ingredients were deprioritized. Vegetarian suitability is unverified.','muted'));
+    }
     if (result.comparison) {
       const c=result.comparison;
       preview(thread,{...c,meals:[],remove:[],comparison:true});
@@ -80,6 +84,7 @@
     }
     if (result.decision && result.decision!=='pending') thread.append(el('p','Proposal '+result.decision,'muted'))
     if (result.cards) cards(thread,result.cards);
+    if (result.planInput && result.planInput.allowSwaps) thread.append(el('p','Review the substitutions listed under each meal. Check ingredients and labels before cooking.','muted'));
     if (result.action) {
       const a = result.action, card = el('section', null, 'card');
       card.append(el('h3',a.label),el('p',a.quantity+(a.expiry?' · expires '+a.expiry:'')));
@@ -149,9 +154,10 @@
     }
   }
   document.addEventListener('click', e => {
-    if (!e.target.matches('[data-prompt]')) return;
+    const prompt = e.target.closest('[data-prompt]');
+    if (!prompt) return;
     const input = document.querySelector('#question');
-    input.value = e.target.textContent;
+    input.value = prompt.textContent.trim();
     input.focus();
   });
   document.addEventListener('submit', async e => {

@@ -14,4 +14,4 @@ async def complete(messages, tools, budget):
                                    headers={"Authorization": "Bearer " + c.KEY})
         result.raise_for_status()
         data = result.json()
-        return data["choices"][0]["message"], data.get("usage", {}).get("completion_tokens", 800)
+        return data["choices"][0]["message"], data.get("usage", {}).get("completion_tokens", min(800, budget))

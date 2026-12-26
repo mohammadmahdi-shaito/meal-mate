@@ -66,14 +66,16 @@ class Plan(Dates):
     remove: list[PositiveInt] = []
     allowSwaps: bool = False
     budget: float | None = Field(default=None, ge=0)
+    preferVegetarian: bool = Field(default=False, description='Soft preference only. Dietary restrictions must use filters.diets.')
     preferCheap: bool = False
     reduceWaste: bool = True
     createList: bool = False
 
 
 class Action(Empty):
-    kind: Literal["add", "use", "expiry", "cook"]
+    kind: Literal["add", "use", "expiry", "cook", "list_add"]
     id: PositiveInt
+    ingredientId: PositiveInt | None = None
     quantity: float | None = Field(default=None, gt=0)
     expiry: date | None = None
     allowSwaps: bool | None = None
@@ -88,7 +90,7 @@ REGISTRY = {
     "grocery_lists": (Empty, "User grocery list IDs and counts."),
     "compare_list": (ListId, "Compare one owned grocery list using whole packs and delivery fees. Prices are sample or manual."),
     "ingredients": (Empty, "Catalogue IDs and base units for pantry additions."),
-    "propose_action": (Action, "One preview per turn. For add use ingredient ID and base quantity. For use or expiry use batch ID. For cook use existing plan ID. Omit unused fields. No writes."),
+    "propose_action": (Action, "One preview per turn. For add use ingredient ID and base quantity. For list_add use list ID, ingredientId and quantity. For use or expiry use batch ID. For cook use existing plan ID. Omit unused fields. No writes."),
     "plan": (Plan, "Generate or revise meal and shopping preview. Resolve recipe IDs first. slots fills every day. Use fixed for pinned meals or individual additions with slots empty. remove only explicit existing plan IDs."),
     "recommend": (Recommend, "Use for recipe requests. Lowercase ingredient names, inclusive limits. Explain gaps. Never relax allergies, exclusions or diets."),
     "get_pantry": (Empty, "Current batches, units and expiry."),

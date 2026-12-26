@@ -1,8 +1,8 @@
 # Meal Mate handover
 
-Read IMPLEMENTATION_PLAN.md first. Work on feature/agentic-ai only. Use git status and git log --oneline ba57652..HEAD to reconcile phase commits. Never run scripts/smoke_test.py on user data. It changes stock, prices and login state.
+Read IMPLEMENTATION_PLAN.md first. The final phase entry supersedes earlier next steps. See CHANGES.md for file inventory and TESTING.md for reproduction. Work on feature/agentic-ai only. Use git status and git log --oneline ba57652..HEAD to reconcile phase commits. Never run scripts/smoke_test.py on user data. It changes stock, prices and login state.
 
-Baseline clean at ba57652. Baseline Maven test passed 18/18 on JDK 23 targeting release 21.
+Baseline clean at ba57652. Phase commits in order — d5c0b5a, 79bc840, 23796d5, a22c888, 91ee25c, 8a10fdb, 45f58c5 and the release commit containing this file. Baseline Maven test passed 18/18 on JDK 23 targeting release 21.
 
 ## Phase 1
 
@@ -45,3 +45,9 @@ Next — Persist per-owner history, support context revisions and price tools. P
 Migration 04 adds a single rolling thread per account, 30-day cleanup, clear control, last 30 turns shown and last four bounded turns shared. Supersede older pending plan previews. Added saved-list comparison, scaled requirements and whole-pack substitution savings. Java 32/32, Python 6/6, JS syntax passed. Integration on 11.4 verified separate histories, context, price tools, cards and clearing before final savings refinement. Rerun all in phase 8.
 
 Next — Finish hardening, revision and rollback tests, Docker health checks, responsive UI and handover docs. Phase 8 pending.
+
+## Phase 8
+
+Verified the final three-service Compose stack on 127.0.0.1 port 18082 (8080 blocked), with a local Maven cache. Final Java 21 build passed 33 tests, Python 3.12 passed 8 mocked tests and the isolated 11.4 HTTP suite passed 79 checks. Browser tests at 390 and 1366 px, tool callbacks, revisions, list quantities, confirmation, cancellation, cooking, concurrency, forced rollback, expiry and migration counts passed. Added public deployment checklist, health checks, CSP, auth rate bounds and user-facing refinements. Reviewed phase diffs for credentials. No paid service, live user DB or public deployment used. Test servers stopped and test volumes retained. Details and caveats in TESTING.md.
+
+Next — All eight phases implemented. Before release configure a trusted provider, review metadata, run live acceptance with consent, restore and rehearse migrations on a private staging copy, and complete the README production checklist. No push or merge authorized.

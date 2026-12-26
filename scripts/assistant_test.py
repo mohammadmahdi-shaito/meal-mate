@@ -61,12 +61,21 @@ assert not owner.get(url).json()["data"]["meals"]
 assert other.get(base+"/api/assistant/history").json()==[]
 assert post(owner,"",{"message":"context"}).json()["answer"]=="Context retained"
 assert decide(plan, s=other) == 409
+revision = post(owner,"",{"message":"Keep the first three meals and change the rest"}).json()
+assert revision["plan"]["meals"][:3] == plan["plan"]["meals"][:3]
+assert revision["plan"]["meals"][3:] != plan["plan"]["meals"][3:]
+assert decide(plan) == 409
+plan = revision
 with ThreadPoolExecutor(2) as pool:
     assert sorted(pool.map(decide,[plan,plan])) == [200,409]
 meals = owner.get(url).json()["data"]["meals"]
 assert len(meals) == 7 and decide(plan)==409
 history=owner.get(base+"/api/assistant/history").json()
-assert history[0]["result"]["decision"]=="confirmed" and "proposalId" not in history[0]["result"]
+assert history[-1]["result"]["decision"]=="confirmed" and "proposalId" not in history[-1]["result"]
+lists = owner.get(base+"/api/grocery-lists").json()["data"]
+saved = owner.get(base+"/api/grocery-lists/"+str(lists[0]["grocery_list_id"])).json()["data"]["items"]
+assert {i["ingredient_id"]:i["quantity"] for i in saved} == {i["ingredientId"]:i["quantity"] for i in plan["plan"]["shopping"]}
+print("Revision and exact persisted shopping quantities passed")
 print("Plan, ownership, CSRF, outage, concurrent and duplicate confirmation passed")
 before = pantry()
 add = tool("propose_action",kind="add",id=1,quantity=20)
@@ -88,6 +97,10 @@ cards=tool("recommend",filters={"required":["chicken"],"minKcal":400,"maxKcal":6
 assert cards["cards"][0]["recipe"]["recipe_id"]==5
 compare=tool("compare_list",listId=2)
 assert compare["comparison"]["stores"]
+lid=owner.post(base+"/api/grocery-lists",headers=owner.headers).json()["data"]["listId"]
+item=tool("propose_action",kind="list_add",id=lid,ingredientId=1,quantity=25)
+assert decide(item)==200
+assert owner.get(base+f"/api/grocery-lists/{lid}").json()["data"]["items"][0]["quantity"]==25
 assert owner.request("DELETE",base+"/api/assistant/history",headers=owner.headers).status_code==200
 assert owner.get(base+"/api/assistant/history").json()==[]
 print("History isolation, context, cards, price comparison and clearing passed")

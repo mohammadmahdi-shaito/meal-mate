@@ -9,7 +9,7 @@ Base URL http://localhost:8080. All API routes require a Spring Security session
 3. GET /api/csrf returns data.headerName, data.token and data.parameterName. For POST/DELETE JSON, send the returned header with token and the same authenticated cookie. Refresh after login/session changes.
 4. POST /logout with CSRF to destroy session.
 
-Future agent service should obtain a user-authorized delegated identity through a separately designed integration; do not put user passwords in prompts. No public service key or JWT is implemented.
+The Python assistant uses scoped callbacks rather than browser sessions. See [assistant contracts](AI_TOOLS.md).
 
 Responses: {"data":[...]} or {"data":{...}}. Service-level errors: {"error":"..."} with 400, 404 or 409. Security rejects unauthorized (401) and forbidden/missing CSRF (403) calls before controllers. Framework errors may use Spring's generic response.
 
@@ -42,4 +42,4 @@ Responses: {"data":[...]} or {"data":{...}}. Service-level errors: {"error":"...
 | GET | /api/stores/{id}/prices | Price per pack and stock |
 | GET | /api/waste | Owned waste summary |
 
-A grocery generation call may return created=false/listId=null if no items are missing. Prices are sample/admin-entered values in USD. Comparison is not a purchase. Actual cook transaction is authoritative; substitute feasibility is a heuristic. Future agent writes should require user approval.
+A grocery generation call may return created=false/listId=null if no items are missing. Prices are sample/admin-entered values in USD. Comparison is not a purchase. Actual cook transaction is authoritative; substitute feasibility is a heuristic. Assistant changes require explicit confirmation.

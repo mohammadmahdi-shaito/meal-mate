@@ -93,6 +93,7 @@
       if (!shell) { window.location.href = res.url; return; }
       const samePage = new URL(res.url).pathname === location.pathname;
       const y = window.scrollY;
+      $('.shell').className = shell.className;
       $('.shell').innerHTML = shell.innerHTML;
       document.title = doc.title;
       document.body.classList.remove('nav-open');

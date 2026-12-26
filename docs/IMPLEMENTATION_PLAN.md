@@ -11,7 +11,7 @@ Approved for feature/agentic-ai starting at ba57652. Preserve existing data, Spr
 5. [x] Weekly planning. Combine existing and requested meals, clarify ambiguity, fill slots, support revisions and show calendar and consolidated grocery preview. Test 600 g minus 400 g, date-sensitive stock, serving rounding, substitutions and no double use.
 6. [x] Proposals. Only an authenticated browser confirmation can apply reviewed changes. Validate ownership, expiration, stale data, concurrency, rollback, idempotency, cancellation and refresh. Preserve inventory until actual cooking.
 7. [x] Context and supporting tasks. Isolated persistent conversations, deletion, pantry actions, cooking, store prices, budget comparisons, source labels and follow-up refinements. Test across accounts and turns.
-8. Run regression, security, upgrade, browser and Docker integration tests. Document PowerShell, migrations, tools, architecture, production requirements, changed files and actual results.
+8. [x] Run regression, security, upgrade, browser and Docker integration tests. Document PowerShell, migrations, tools, architecture, production requirements, changed files and actual results.
 
 ## Design constraints
 

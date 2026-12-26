@@ -57,6 +57,16 @@ class Proposals {
             return new Action(kind,"Add "+ingredient.get("name"),id,amount+" "+ingredient.get("base_unit"),
                 optionalDate(args.path("expiry").asText(null)),List.of());
         }
+        if ("list_add".equals(kind)) {
+            fields(args,"kind","id","quantity","ingredientId");
+            int ingredientId=integer(args,"ingredientId",Integer.MAX_VALUE);
+            var list=kitchen.list(uid,id);
+            if (!yes(list.get("is_active")) || kitchen.items(uid,id).stream()
+                    .anyMatch(i->number(i.get("ingredient_id"))==ingredientId)) throw new IllegalArgumentException();
+            var item=Optional.ofNullable(db.one("SELECT name,base_unit FROM ingredient WHERE ingredient_id=?",ingredientId)).orElseThrow();
+            return new Action(kind,"Add "+item.get("name")+" to grocery list #"+id+" · "+list.get("created_at"),
+                id,quantity(args.path("quantity").asText())+" "+item.get("base_unit"),null,List.of());
+        }
         var batch=kitchen.pantry(uid).stream().filter(r->number(r.get("pantry_item_id"))==id).findFirst().orElseThrow();
         String label=batch.get("ingredient")+" · "+batch.get("quantity")+" "+batch.get("base_unit")+" · expiry "+
             Objects.toString(batch.get("expiry_date"),"none");
@@ -139,6 +149,8 @@ class Proposals {
         switch(action.kind) {
             case "add" -> kitchen.addBatch(uid,Map.of("ingredient_id",""+action.id,"quantity",args.path("quantity").asText(),
                 "expiry_date",Objects.toString(action.expiry,"")));
+            case "list_add" -> kitchen.addListItem(uid,action.id,integer(args,"ingredientId",Integer.MAX_VALUE),
+                quantity(args.path("quantity").asText()));
             case "use" -> kitchen.useBatch(uid,action.id,quantity(args.path("quantity").asText()));
             case "expiry" -> kitchen.changeExpiry(uid,action.id,action.expiry);
             case "cook" -> {

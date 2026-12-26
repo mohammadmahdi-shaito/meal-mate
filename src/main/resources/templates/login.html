@@ -1,7 +1,7 @@
 <th:block th:fragment="content" xmlns:th="http://www.thymeleaf.org">
 <div class="welcome">
 <div class="stack">
-  <section class="card hero"><h2>Cook with what you have. Buy only what you need.</h2><p>Keep track of fresh ingredients, plan your week and build a shopping list from the meals you choose.</p><div class="feature-list"><span>Expiry tracking</span><span>Recipe ideas</span><span>Weekly plan</span><span>Store prices</span></div></section>
+  <section class="card hero"><h1>Cook with what you have. Buy only what you need.</h1><p>Keep track of fresh ingredients, plan your week and build a shopping list from the meals you choose.</p><div class="feature-list"><span>Expiry tracking</span><span>Recipe ideas</span><span>Weekly plan</span><span>Store prices</span></div></section>
   <section class="card"><div class="card-head"><div><h2>Sign in</h2><p>Pick up where you left off.</p></div></div>
   <div class="alert alert-err" th:if="${param.error!=null}">Wrong e-mail or password, or account temporarily locked.</div>
   <div class="alert alert-ok" th:if="${param.logout!=null}">Signed out.</div>

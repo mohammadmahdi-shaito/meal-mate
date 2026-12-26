@@ -621,7 +621,7 @@ main { max-width: 1480px; margin-inline: auto; width: 100%; }
 .recipe-card .recipe-foot { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); }
 .recipe-card .recipe-meta { margin: 0; gap: 12px; flex-wrap: wrap; }
 .recipe-card .goal { margin: 0 0 8px; }
-.hero h2 { font-size: clamp(24px,3vw,34px); max-width: 23ch; }
+.hero h1 { color:var(--ink); margin:0 0 14px; font-size: clamp(24px,3vw,34px); max-width: 23ch; }
 .card,.stack,.field,.slot>div,.titles,.content { min-width: 0; }
 .slot b,.plain-list li,.card-head h2 { overflow-wrap: anywhere; }
 @media(max-width:860px) {
@@ -644,3 +644,24 @@ main { max-width: 1480px; margin-inline: auto; width: 100%; }
 #thread .card { margin-block:12px; display:grid; gap:10px; overflow-wrap:anywhere; }
 #thread .day { padding:14px; background:var(--surface-2); border-radius:12px; }
 #thread summary { cursor:pointer; margin-block:8px; color:var(--brand); }
+
+.guest { display:block; background:radial-gradient(ellipse at 10% 0%,var(--surface) 0,transparent 55%); }
+.guest .content { max-width:1160px; margin:auto; }
+.guest .topbar { position:static; background:none; padding-block:clamp(22px,5vh,60px); }
+.guest .brand { padding:0; font-size:22px; }
+.chat-start { background:linear-gradient(130deg,var(--surface),var(--surface-2)); }
+.chat-start .card-head { align-items:center; margin-bottom:6px; }
+.chat-start h2 { margin:0; font-size:clamp(20px,3vw,28px); }
+.suggestions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:20px; }
+.suggestions button { display:flex; flex-direction:column; align-items:start; gap:12px; text-align:left; font:inherit; font-weight:600; padding:18px; border:1px solid var(--line-2); background:var(--surface); color:var(--ink); border-radius:var(--r); cursor:pointer; }
+.suggestions button span { color:var(--brand); }
+.suggestions button:hover { border-color:var(--brand); }
+#thread:empty { display:none; }
+#ask label { font-weight:600; }
+#ask .chat-actions { flex-direction:row-reverse; }
+@media(min-width:861px) { .guest .welcome { grid-template-columns:1.15fr 1fr; } }
+@media(max-width:640px) {
+  .suggestions { grid-template-columns:1fr; gap:8px; }
+  .suggestions button { padding:10px 12px; flex-direction:row; align-items:center; }
+  .guest .hero h1 { font-size:25px; }
+}

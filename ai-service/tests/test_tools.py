@@ -28,3 +28,20 @@ def test_tool_loop(monkeypatch):
     monkeypatch.setattr(provider, "complete", complete)
     monkeypatch.setattr(tools, "execute", execute)
     assert asyncio.run(agent.respond(Turn(message="What do I have?", grant=grant))) == "Rice."
+
+
+def test_tool_and_token_exhaustion(monkeypatch):
+    async def flood(*args):
+        return {"tool_calls":[{"id":"x","function":{"name":"get_pantry"}}]*9}, 100
+
+    async def oversized(*args):
+        return {"content":"over budget"}, 5000
+
+    async def execute(*args):
+        return "[]"
+
+    monkeypatch.setattr(tools, "execute", execute)
+    for fake in [flood, oversized]:
+        monkeypatch.setattr(provider, "complete", fake)
+        with pytest.raises(ValueError):
+            asyncio.run(agent.respond(Turn(message="Get pantry", grant="x"*36)))

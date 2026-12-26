@@ -60,13 +60,13 @@ class Planner {
 
     Plan generate(int uid,JsonNode args) {
         fields(args,"start","end","slots","servings","requested","filters","fixed","remove","allowSwaps",
-            "budget","preferCheap","reduceWaste","createList","avoidRecipes");
+            "budget","preferCheap","reduceWaste","preferVegetarian","createList","avoidRecipes");
         LocalDate start=date(args.path("start").asText()), end=date(args.path("end").asText());
         int servings=integer(args,"servings",100);
         var slots=terms(args,"slots");
         if (start.isBefore(LocalDate.now()) || end.isBefore(start) || end.isAfter(start.plusDays(31)) ||
             !TYPES.containsAll(slots) || new HashSet<>(slots).size()!=slots.size()) throw new IllegalArgumentException();
-        for (String key:List.of("allowSwaps","preferCheap","reduceWaste","createList"))
+        for (String key:List.of("allowSwaps","preferCheap","reduceWaste","preferVegetarian","createList"))
             if (args.has(key) && !args.get(key).isBoolean()) throw new IllegalArgumentException();
         BigDecimal budget=args.has("budget")?decimal(args.get("budget").asText(),BigDecimal.ZERO,new BigDecimal("99999999")):null;
         var existing=indexed(kitchen.plan(uid,start,end));
@@ -124,7 +124,9 @@ class Planner {
                 if (missing>0 && filters.path("pantryOnly").asBoolean()) continue;
                 var quote=prices.quote(simulation.shopping());
                 double costWeight=(budget!=null || args.path("preferCheap").asBoolean()) ? 5 : 0.25;
-                double score=3*missing+simulation.shopping().size()+4*repeats.getOrDefault(recipe.id(),0)
+                boolean meat=recipe.parts().stream().anyMatch(p->p.name().matches("(?i).*(chicken|meat|beef|lamb|fish|pork|turkey|shrimp).*"));
+                double score=(args.path("preferVegetarian").asBoolean() && meat ? 40 : 0)
+                    +3*missing+simulation.shopping().size()+4*repeats.getOrDefault(recipe.id(),0)
                     -(args.path("reduceWaste").asBoolean(true)?3:0)*(simulation.rescued()-stock.rescued())
                     +(quote.complete()?costWeight*quote.total().doubleValue():1000);
                 if (best==null || score<best.score) best=new Option(recipe,simulation,needs,score);
