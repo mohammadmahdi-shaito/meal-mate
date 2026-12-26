@@ -1,0 +1,35 @@
+services:
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD in .env}
+      MARIADB_DATABASE: pantry_db_enhanced
+      MARIADB_USER: mealmate_app
+      MARIADB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      MEALMATE_DEMO: ${MEALMATE_DEMO:-false}
+    volumes:
+      - database:/var/lib/mysql
+      - ./db/init/01_schema_catalog.sql:/docker-entrypoint-initdb.d/01_schema_catalog.sql:ro
+      - ./db/demo/02_demo.sql:/opt/mealmate-demo.sql:ro
+      - ./db/app-grants.sql:/opt/mealmate-grants.sql:ro
+      - ./scripts/03-local-init.sh:/docker-entrypoint-initdb.d/03-local-init.sh:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  web:
+    build: .
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      DB_URL: jdbc:mariadb://db:3306/pantry_db_enhanced
+      DB_USER: mealmate_app
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      SPRING_PROFILES_ACTIVE: ${APP_PROFILE:-}
+      BIND_ADDRESS: 0.0.0.0
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  database:
