@@ -4,6 +4,7 @@ from datetime import date
 import httpx
 from pydantic import BaseModel, ConfigDict, Field, PositiveInt
 from . import config
+from .diagnostics import TurnFailure, log, request_id
 
 
 class Empty(BaseModel):
@@ -112,14 +113,20 @@ def definitions():
 async def execute(call, grant):
     name = call["name"]
     if name not in REGISTRY:
-        raise ValueError("Unsupported tool")
-    args = REGISTRY[name][0].model_validate_json(call["arguments"])
+        raise TurnFailure("unknown_tool")
+    try:
+        args = REGISTRY[name][0].model_validate_json(call["arguments"])
+    except ValueError:
+        log.warning("assistant request=%s stage=tool reason=invalid_arguments", request_id.get())
+        raise TurnFailure("invalid_tool_arguments") from None
     async with httpx.AsyncClient(timeout=5, trust_env=False) as client:
         response = await client.post(config.SPRING, headers={
             "Authorization": "Bearer " + config.SECRET, "X-Turn": grant
         }, json={"name": name, "args": args.model_dump(mode="json", exclude_none=True)})
+        log.info("assistant request=%s stage=tool status=%d", request_id.get(), response.status_code)
         if response.status_code in (400, 404, 409):
             return '{"error":"Invalid or unavailable. Ask for clarification."}'
-        response.raise_for_status()
+        if not response.is_success:
+            raise TurnFailure("tool_http")
         data = json.dumps(response.json(), ensure_ascii=False)
         return data if len(data) <= 18000 else '{"error":"Narrow your query."}'

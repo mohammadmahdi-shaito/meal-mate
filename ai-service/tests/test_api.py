@@ -28,3 +28,30 @@ def test_provider_and_failure(monkeypatch):
     monkeypatch.setattr(provider, "complete", fail)
     result = client.post("/turn", json=payload, headers=headers)
     assert result.status_code == 503 and "private" not in result.text
+
+
+def test_short_shared_secret_fails_before_provider(monkeypatch, caplog):
+    monkeypatch.setattr(config, "SECRET", "x"*31)
+    result = client.post("/turn", json=payload, headers={"Authorization": "Bearer "+"x"*31})
+    assert result.status_code == 401
+    assert "service_secret_unconfigured_or_short" in caplog.text
+    assert "x"*31 not in caplog.text
+
+
+def test_provider_error_diagnostics_are_redacted(monkeypatch, caplog):
+    import httpx
+    monkeypatch.setattr(config, "SECRET", "t"*40)
+    monkeypatch.setattr(config, "KEY", "private-key")
+    monkeypatch.setattr(config, "URL", "https://example.invalid/v1")
+    monkeypatch.setattr(config, "MODEL", "gpt-6-luna")
+
+    async def post(self, *args, **kwargs):
+        return httpx.Response(400, json={"error":{"message":"sensitive provider message"}})
+
+    monkeypatch.setattr(httpx.AsyncClient, "post", post)
+    trace = "ccee4402-23f2-4288-9ef7-37d2fd083cb4"
+    result = client.post("/turn", json=payload, headers={**headers,"X-Request-ID": trace})
+    assert result.status_code == 503
+    assert trace in caplog.text and "stage=provider status=400" in caplog.text
+    for value in ("private-key","sensitive provider message",payload["message"],payload["grant"],"t"*40):
+        assert value not in result.text + caplog.text

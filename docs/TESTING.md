@@ -22,7 +22,7 @@ The baseline Maven suite passed 18 tests. The updated Docker build passed **33 J
 
 Additional manual test on a disposable fixture only. An expired proposal was rejected. A temporary database trigger forced an exception on the final proposal status update after plan/list creation and after cooking. Both attempts rolled back, preserving pantry, plan, cooking counts and list state. After removing the test trigger both retries succeeded. No trigger used for fault injection is included in application SQL.
 
-No paid LLM call, public deployment, live price feed, real user database migration, independent penetration test, load test or exhaustive accessibility audit was performed. The scripted model demonstrates orchestration and persistence, not live natural-language quality. The Windows native MariaDB installer and standalone initialization path were not run. Docker Desktop build cache was warmed with existing Maven dependencies.
+During the initial implementation no paid LLM call, public deployment, live price feed, real user database migration, independent penetration test, load test or exhaustive accessibility audit was performed. The scripted model demonstrates orchestration and persistence, not live natural-language quality. The Windows native MariaDB installer and standalone initialization path were not run. Docker Desktop build cache was warmed with existing Maven dependencies.
 
 ## Unit tests
 
@@ -57,3 +57,9 @@ $python = ".\ai-service\.venv\Scripts\python.exe"
 ~~~
 
 The mock process replaces only the provider function and binds to loopback. No mock endpoint ships with the AI container. The HTTP scripts use the standard library. Stop the test services after verification. Preserve all user volumes.
+
+## Live provider regression check
+
+A follow-up run isolated the original HTTP 400 using the registered tools and a synthetic prompt. The same provider accepted the tool definitions with Luna's required reasoning setting. The corrected browser workflow used a fresh, isolated development fixture, the configured provider key and a single synthetic message. Three successful completions produced six successful authenticated callbacks, three fully pantry-covered recommendation cards, a seven-day dinner calendar including Hummus, Chicken Shawarma Wrap and Lentil Soup, and six shopping lines. The response was stored in the test history. No plan was saved before confirmation or after cancellation.
+
+The updated Java 21 container build passed 33 tests. The Python 3.12 suite passed 17 tests with the TestClient deprecation warning. Coverage includes model-specific request parameters, omitted temperature, token bounds, null tool content, incomplete completions, short shared secrets and redaction of provider failures. The normal test commands above do not contact the provider.

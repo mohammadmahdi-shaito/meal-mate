@@ -51,3 +51,15 @@ Next — Finish hardening, revision and rollback tests, Docker health checks, re
 Verified the final three-service Compose stack on 127.0.0.1 port 18082 (8080 blocked), with a local Maven cache. Final Java 21 build passed 33 tests, Python 3.12 passed 8 mocked tests and the isolated 11.4 HTTP suite passed 79 checks. Browser tests at 390 and 1366 px, tool callbacks, revisions, list quantities, confirmation, cancellation, cooking, concurrency, forced rollback, expiry and migration counts passed. Added public deployment checklist, health checks, CSP, auth rate bounds and user-facing refinements. Reviewed phase diffs for credentials. No paid service, live user DB or public deployment used. Test servers stopped and test volumes retained. Details and caveats in TESTING.md.
 
 Next — All eight phases implemented. Before release configure a trusted provider, review metadata, run live acceptance with consent, restore and rehearse migrations on a private staging copy, and complete the README production checklist. No push or merge authorized.
+
+## Follow-up — Luna tool calling and service authentication
+
+On feature/agentic-ai after 2c2b89d, investigated a generic assistant 503 despite healthy containers. Spring refused a matching service secret below the minimum length before it could send the request. FastAPI independently rejected the short credential with 401. Rotated only the service secret in the ignored local .env, preserving the 32-character minimum. The previous tool-enabled Chat Completions request independently returned 400 for the missing Luna reasoning setting.
+
+The provider now selects reasoning_effort=none for GPT-6 Luna function calls, keeps temperature omitted and preserves 800 tokens per completion and 2,400 per turn. Null tool content is valid, incomplete calls and truncated replies fail safely. Spring and FastAPI log a separate request UUID with safe failure stages and statuses. See AI_ARCHITECTURE.md and TESTING.md.
+
+Verification passed with 33 Java tests and 17 Python tests. One live browser prompt in an isolated demo project yielded three successful completions and six successful tool callbacks, three pantry-covered recipes and a seven-dinner preview with the requested recipes and six shopping lines. Cancellation left the plan empty. Removed the temporary containers and networks. No real account data was used in live tests.
+
+Rebuilt only web and ai in the existing project. Verified matching filesystem layers with the tested images, all services healthy, login and AI health returning 200, missing auth rejected with 401 and invalid grant with 403. The original database container ID, database credentials and API key were preserved. No schema changes. The running DB password is supplied by the shell and differs from the .env fallback. Preserve the working shell environment when recreating services.
+
+Next — Reload the application on loopback port 8081 and sign in again if the session expired. For further issues correlate sanitized request IDs. The production checklist from phase 8 still applies. Do not push or merge without authorization.

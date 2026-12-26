@@ -1,6 +1,7 @@
 from . import provider, config, tools
 from datetime import date
 from . import conversation
+from .diagnostics import TurnFailure
 
 SYSTEM = """You are Meal Mate. Answer only food, cooking, grocery, planning and app questions.
 For general guidance distinguish it from account facts. Never invent quantities, nutritional
@@ -28,16 +29,16 @@ async def respond(turn):
             break
         result, used = await provider.complete(messages, tools.definitions(), remaining)
         if used > remaining:
-            raise ValueError("Completion limit")
+            raise TurnFailure("completion_limit")
         remaining -= max(1, used)
         calls = result.get("tool_calls") or []
         if not calls:
             return result["content"]
+        if count + len(calls) > config.MAX_CALLS:
+            raise TurnFailure("tool_limit")
         messages.append({"role": "assistant", "tool_calls": calls})
         for call in calls:
             count += 1
-            if count > config.MAX_CALLS:
-                raise ValueError("Tool limit")
             data = await tools.execute(call["function"], turn.grant)
             messages.append({"role": "tool", "tool_call_id": call["id"], "content": data})
-    raise ValueError("Turn limit")
+    raise TurnFailure("turn_limit")
