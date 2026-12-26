@@ -48,6 +48,16 @@ class Planner {
         return result;
     }
 
+    Map<String,Object> compare(int uid,int id,JsonNode filters) {
+        match(List.of(),filters);
+        var items=kitchen.items(uid,id).stream().filter(row->!yes(row.get("purchased")))
+            .map(row -> new Inventory.Use(number(row.get("ingredient_id")),row.get("name").toString(),
+                (BigDecimal)row.get("quantity"),row.get("base_unit").toString())).toList();
+        var basket=new Basket(db);
+        var swaps=restricted(filters) || !terms(filters,"exclude").isEmpty() ? List.of() : basket.savings(items,kitchen.substitutes());
+        return Map.of("shopping",items,"estimate",basket.quote(items),"stores",kitchen.compare(uid,id).get("byStore"),"savings",swaps);
+    }
+
     Plan generate(int uid,JsonNode args) {
         fields(args,"start","end","slots","servings","requested","filters","fixed","remove","allowSwaps",
             "budget","preferCheap","reduceWaste","createList","avoidRecipes");

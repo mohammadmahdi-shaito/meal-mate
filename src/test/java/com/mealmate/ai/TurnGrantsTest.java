@@ -18,6 +18,6 @@ class TurnGrantsTest {
 
     @Test void disabledWithoutSecret() {
         var client = new AssistantClient("http://localhost", "");
-        assertThrows(IllegalStateException.class, () -> client.ask("hello","grant"));
+        assertThrows(IllegalStateException.class, () -> client.ask("hello","grant",java.util.List.of()));
     }
 }

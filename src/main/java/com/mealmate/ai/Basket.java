@@ -24,6 +24,30 @@ class Basket {
         }
     }
 
+    record Saving(String insteadOf, Use replacement, Estimate estimate) {}
+
+    List<Saving> savings(List<Use> items,List<Map<String,Object>> swaps) {
+        Estimate baseline=quote(items);
+        if (!baseline.complete) return List.of();
+        List<Saving> options=new ArrayList<>();
+        for (var item:items) for (var row:swaps) {
+            if (number(row.get("ingredient_id"))!=item.ingredientId()) continue;
+            int id=number(row.get("substitute_id"));
+            var amount=item.quantity().multiply(new BigDecimal(row.get("ratio").toString())).setScale(2,RoundingMode.CEILING);
+            var replacement=new Use(id,row.get("name").toString(),amount,row.get("base_unit").toString());
+            List<Use> alternative=new ArrayList<>();
+            for(var other:items) {
+                if(other.ingredientId()==id) amount=amount.add(other.quantity());
+                else if(other.ingredientId()!=item.ingredientId()) alternative.add(other);
+            }
+            alternative.add(new Use(id,replacement.name(),amount,replacement.unit()));
+            var estimate=quote(alternative);
+            if(estimate.complete && estimate.total.compareTo(baseline.total)<0)
+                options.add(new Saving(item.name(),replacement,estimate));
+        }
+        return options.stream().sorted(Comparator.comparing(s->s.estimate.total)).limit(3).toList();
+    }
+
     // Compare the cheapest itemwise split with every complete single-store offer.
     Estimate quote(List<Use> items) {
         Map<Integer,List<Line>> baskets = new TreeMap<>();

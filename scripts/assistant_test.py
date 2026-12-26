@@ -58,11 +58,15 @@ plan = tool("plan",start=str(start),end=str(end),slots=["dinner"],servings=1,
             requested=[1,5,6],filters={},createList=True)
 assert len(plan["plan"]["meals"]) == 7 and {1,5,6} <= {m["recipeId"] for m in plan["plan"]["meals"]}
 assert not owner.get(url).json()["data"]["meals"]
+assert other.get(base+"/api/assistant/history").json()==[]
+assert post(owner,"",{"message":"context"}).json()["answer"]=="Context retained"
 assert decide(plan, s=other) == 409
 with ThreadPoolExecutor(2) as pool:
     assert sorted(pool.map(decide,[plan,plan])) == [200,409]
 meals = owner.get(url).json()["data"]["meals"]
 assert len(meals) == 7 and decide(plan)==409
+history=owner.get(base+"/api/assistant/history").json()
+assert history[0]["result"]["decision"]=="confirmed" and "proposalId" not in history[0]["result"]
 print("Plan, ownership, CSRF, outage, concurrent and duplicate confirmation passed")
 before = pantry()
 add = tool("propose_action",kind="add",id=1,quantity=20)
@@ -79,3 +83,11 @@ assert decide(cook)==200 and decide(cook)==409
 assert pantry()!=old
 assert any(m["is_cooked"] for m in owner.get(url).json()["data"]["meals"])
 print("Cooking confirmed once, stock deducted and meal updated")
+
+cards=tool("recommend",filters={"required":["chicken"],"minKcal":400,"maxKcal":600})
+assert cards["cards"][0]["recipe"]["recipe_id"]==5
+compare=tool("compare_list",listId=2)
+assert compare["comparison"]["stores"]
+assert owner.request("DELETE",base+"/api/assistant/history",headers=owner.headers).status_code==200
+assert owner.get(base+"/api/assistant/history").json()==[]
+print("History isolation, context, cards, price comparison and clearing passed")

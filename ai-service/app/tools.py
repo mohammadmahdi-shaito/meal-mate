@@ -79,7 +79,14 @@ class Action(Empty):
     allowSwaps: bool | None = None
 
 
+class ListId(Empty):
+    listId: PositiveInt
+    filters: Filters = Field(default_factory=Filters)
+
+
 REGISTRY = {
+    "grocery_lists": (Empty, "User grocery list IDs and counts."),
+    "compare_list": (ListId, "Compare one owned grocery list using whole packs and delivery fees. Prices are sample or manual."),
     "ingredients": (Empty, "Catalogue IDs and base units for pantry additions."),
     "propose_action": (Action, "One preview per turn. For add use ingredient ID and base quantity. For use or expiry use batch ID. For cook use existing plan ID. Omit unused fields. No writes."),
     "plan": (Plan, "Generate or revise meal and shopping preview. Resolve recipe IDs first. slots fills every day. Use fixed for pinned meals or individual additions with slots empty. remove only explicit existing plan IDs."),

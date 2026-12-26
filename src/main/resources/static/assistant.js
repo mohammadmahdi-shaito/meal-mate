@@ -7,7 +7,7 @@
   }
   function preview(thread,plan) {
     const box = el('section',null,'card');
-    box.append(el('h2','Meal plan preview'));
+    box.append(el('h2',plan.comparison?'Store comparison':'Meal plan preview'));
     for (const old of plan.remove) box.append(el('p','Remove '+old.date+' '+old.type+' · '+old.title,'alert alert-warn'));
     const days = el('div',null,'week-grid');
     const groups = new Map();
@@ -41,8 +41,44 @@
     if (!q.complete || plan.overBudget) box.append(el('p',q.complete?'Above your budget. Ask for a cheaper plan.':'Prices are incomplete. Budget cannot be verified.','alert alert-warn'));
     thread.append(box);
   }
+  function render(thread, result) {
+    thread.append(el('p',result.answer,'bubble'));
+    review(thread,result);
+  }
+  async function restore() {
+    const thread = document.querySelector('#thread');
+    if (!thread || thread.dataset.ready) return;
+    thread.dataset.ready = 'true';
+    const clear = document.querySelector('#clear-chat');
+    clear.onclick = async () => {
+      if (!confirm('Delete this conversation and its pending proposals? Saved meals and lists will stay.')) return;
+      const res = await fetch('/api/assistant/history',{method:'DELETE', headers:{'X-CSRF-TOKEN':document.querySelector('#ask').elements._csrf.value}}).catch(()=>null);
+      if (res?.ok) thread.replaceChildren();
+      else thread.append(el('p','Unable to clear history. Please refresh.','alert alert-err'));
+    };
+    try {
+      const response = await fetch('/api/assistant/history');
+      if (!response.ok) throw new Error();
+      const history = await response.json();
+      if (thread.childElementCount) return;
+      for (const item of history) {
+        thread.append(el('p',item.message,'bubble mine'));
+        render(thread,item.result);
+      }
+    } catch {
+      thread.append(el('p','Unable to load your history. Try refreshing.','alert alert-err'));
+    }
+  }
+  document.addEventListener('meal:page',restore);
   function review(thread, result) {
     if (result.plan) preview(thread,result.plan);
+    if (result.comparison) {
+      const c=result.comparison;
+      preview(thread,{...c,meals:[],remove:[],comparison:true});
+      for (const s of c.savings) thread.append(el('p','Optional swap · replace '+s.insteadOf+' with '+s.replacement.quantity+' '+s.replacement.unit+' '+s.replacement.name+' · estimated basket USD '+s.estimate.total+' (sample or manual prices). Check suitability before swapping.','bubble'));
+      for (const store of c.stores) thread.append(el('p',store.name+' · '+store.found+'/'+store.items+' items · USD '+store.total+' with delivery · sample or manual','bubble'));
+    }
+    if (result.decision && result.decision!=='pending') thread.append(el('p','Proposal '+result.decision,'muted'))
     if (result.cards) cards(thread,result.cards);
     if (result.action) {
       const a = result.action, card = el('section', null, 'card');
@@ -55,6 +91,7 @@
     }
     if (!result.proposalId) return;
     const box = el('div',null,'card');
+    if (result.plan) box.dataset.pendingPlan = "true";
     const status = el('p','Review these changes. This proposal expires after 15 minutes.');
     const controls = el('div',null,'chat-actions');
     for (const decision of ['confirm','cancel']) {
@@ -67,6 +104,7 @@
           });
           if (!res.ok) throw new Error();
           const data = await res.json();
+          delete box.dataset.pendingPlan;
           controls.replaceChildren();
           status.textContent = data.status==='confirmed'?'Changes saved.':'Cancelled. No changes made.';
           if (data.status==='confirmed') {
@@ -125,6 +163,8 @@
     if (!message || input.disabled) return;
     thread.append(el('p', message, 'bubble mine'));
     input.disabled = form.querySelector('button').disabled = true;
+    const clear = document.querySelector('#clear-chat');
+    clear.disabled = true;
     status.textContent = 'Thinking…';
     try {
       const response = await fetch('/api/assistant', {
@@ -133,14 +173,15 @@
       });
       if (!response.ok) throw new Error(response.status);
       const result = await response.json();
-      thread.append(el('p',result.answer,'bubble'));
-      review(thread,result);
+      if (result.plan) thread.querySelectorAll('[data-pending-plan]').forEach(box=>box.replaceChildren(el('p','Superseded by a new plan.')));
+      render(thread,result);
       input.value = '';
     } catch (error) {
       const errors = {429:'Please wait a minute before trying again.',401:'Please sign in again.',403:'Refresh the page and try again.'};
       thread.append(el('p', errors[error.message] || 'The assistant is unavailable. Please try again later.', 'alert alert-err'));
     } finally {
       input.disabled = form.querySelector('button').disabled = false;
+      clear.disabled = false;
       status.textContent = '';
       if (form.isConnected) input.focus();
     }

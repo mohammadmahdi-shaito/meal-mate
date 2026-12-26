@@ -23,10 +23,10 @@ public class AssistantClient {
 
     record Answer(String answer) {}
 
-    String ask(String message, String grant) {
+    String ask(String message, String grant, java.util.List<Map<String,String>> history) {
         if (secret.length() < 32) throw new IllegalStateException();
         Answer answer = http.post().uri("/turn").headers(h -> h.setBearerAuth(secret))
-            .body(Map.of("message", message, "grant", grant)).retrieve().body(Answer.class);
+            .body(Map.of("message", message, "grant", grant, "history",history)).retrieve().body(Answer.class);
         if (answer == null || answer.answer() == null || answer.answer().length() > 6000)
             throw new IllegalStateException();
         return answer.answer();

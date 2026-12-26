@@ -16,7 +16,9 @@ class AssistantApi {
     private final TurnGrants grants;
 
     private final Proposals proposals;
-    AssistantApi(AssistantClient client, TurnGrants grants, Proposals proposals) {
+    private final Conversation conversation;
+    AssistantApi(AssistantClient client, TurnGrants grants, Proposals proposals, Conversation conversation) {
+        this.conversation=conversation;
         this.proposals=proposals;
         this.client = client;
         this.grants = grants;
@@ -29,16 +31,26 @@ class AssistantApi {
         catch (RuntimeException e) { throw new ResponseStatusException(HttpStatus.CONFLICT); }
     }
 
+    @GetMapping("/history")
+    java.util.List<Conversation.Turn> history(@AuthenticationPrincipal MealPrincipal user) {
+        return conversation.history(user.account().id(),30);
+    }
+
+    @DeleteMapping("/history")
+    void clear(@AuthenticationPrincipal MealPrincipal user) {
+        conversation.clear(user.account().id());
+    }
+
     record Prompt(@NotBlank @Size(max=2000) String message) {}
 
     @PostMapping
     Map<String,Object> ask(@AuthenticationPrincipal MealPrincipal user, @Valid @RequestBody Prompt input) {
         String key = grants.open(user.account().id());
         try {
-            var answer = client.ask(input.message(), key);
+            var answer = client.ask(input.message(), key, conversation.context(user.account().id()));
             var data = new java.util.LinkedHashMap<>(grants.results(key));
             data.put("answer",answer);
-            proposals.offer(user.account().id(),data);
+            conversation.save(user.account().id(),input.message(),data);
             return data;
         } catch (RuntimeException e) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);

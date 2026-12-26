@@ -39,3 +39,9 @@ Next — Add transactional proposals, revalidation and confirmation. Phases 6–
 Migration 03 introduces 15-minute owner-scoped proposals and sp_cook_confirmed using existing deduction routines inside the caller transaction. Locked serializable decisions compare rebuilt previews and consume a proposal once. Moved Docker grants to the end after an initialization test exposed ordering. Java 30/30 and Python 5/5 passed. scripts/assistant_test.py passed against Spring, FastAPI scripted provider and fresh MariaDB 11.4, including seven dinners, CSRF, outage, foreign, concurrent, duplicate, cancelled and stale decisions plus actual cooking. No real provider used.
 
 Next — Persist per-owner history, support context revisions and price tools. Phases 7–8 pending.
+
+## Phase 7
+
+Migration 04 adds a single rolling thread per account, 30-day cleanup, clear control, last 30 turns shown and last four bounded turns shared. Supersede older pending plan previews. Added saved-list comparison, scaled requirements and whole-pack substitution savings. Java 32/32, Python 6/6, JS syntax passed. Integration on 11.4 verified separate histories, context, price tools, cards and clearing before final savings refinement. Rerun all in phase 8.
+
+Next — Finish hardening, revision and rollback tests, Docker health checks, responsive UI and handover docs. Phase 8 pending.

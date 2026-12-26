@@ -326,6 +326,7 @@
     // take over validation so errors appear under each field, in our style
     $$('form').forEach((f) => { if (!f.noValidate && f.dataset.noSwap === undefined) { f.noValidate = true; f.dataset.jsValidate = '1'; } });
     showFlash();
+    document.dispatchEvent(new Event('meal:page'));
     initScaler();
     initRows();
     $$('[data-filter-scope]').forEach(applyFilter);

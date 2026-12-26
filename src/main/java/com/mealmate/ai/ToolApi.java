@@ -83,6 +83,14 @@ class ToolApi {
                 grant.results.put("actionInput",args);
                 yield action;
             }
+            case "grocery_lists" -> { fields(args); yield minimal(kitchen.lists(uid)); }
+            case "compare_list" -> {
+                fields(args,"listId","filters");
+                int id=integer(args,"listId",Integer.MAX_VALUE);
+                var comparison=planner.compare(uid,id,args.path("filters"));
+                grant.results.put("comparison",comparison);
+                yield comparison;
+            }
             case "ingredients" -> { fields(args); yield kitchen.ingredients(); }
             default -> throw new IllegalArgumentException();
         };
