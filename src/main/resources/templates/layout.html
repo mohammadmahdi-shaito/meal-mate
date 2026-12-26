@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title th:text="${title+' · Pantry Planner'}">Pantry Planner</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Crect width=%2224%22 height=%2224%22 rx=%226%22 fill=%22%231f6b45%22/%3E%3Cpath d=%22M11 18a6 6 0 0 1-1-11.5c4.5-1 6-1.5 7.5-3 .8 1.6 1.5 3.4 1.5 6.5 0 4.5-3.8 8-8 8Z%22 fill=%22%238fd6ad%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script>
+</head>
+<body><a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" th:href="${user != null ? '/pantry' : '/login'}"><span class="brand-mark" th:utext="${@fmt.icon('leaf',20)}"></span><span>Pantry<b>Planner</b></span></a>
+    <nav class="nav" aria-label="Main">
+      <a th:each="n : ${nav}" th:href="${n[0]}" th:classappend="${active==n[0]?'active':''}" th:attr="aria-current=${active==n[0]?'page':null}"><th:block th:utext="${@fmt.icon(n[2],20)}"></th:block><span th:text="${n[1]}"></span></a>
+      <a th:if="${user!=null and user.admin()}" href="/admin" th:classappend="${active=='/admin'?'active':''}"><th:block th:utext="${@fmt.icon('users',20)}"></th:block><span>Admin</span></a>
+    </nav>
+    <div class="side-foot">
+      <form th:if="${user!=null}" method="post" action="/logout" data-no-swap>
+        <th:block th:replace="~{layout :: csrf}"></th:block>
+        <button type="submit" class="me" title="Sign out" style="width:100%;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer"><span class="avatar" th:text="${@fmt.initials(user.name())}"></span><span class="me-txt"><b th:text="${user.name()}"></b><small th:text="${(user.admin()?'Administrator':user.goal()+' kcal / day')+' · sign out'}"></small></span><th:block th:utext="${@fmt.icon('logout',16)}"></th:block></button>
+      </form>
+      <a th:if="${user==null}" class="me" href="/login"><span class="avatar" th:utext="${@fmt.icon('users',16)}"></span><span class="me-txt"><b>Sign in</b></span></a>
+    </div>
+  </aside>
+  <div class="scrim" data-close-nav></div>
+  <div class="content">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" data-toggle-nav aria-label="Open menu" aria-controls="sidebar" th:utext="${@fmt.icon('menu',20)}"></button>
+      <div class="titles"><h1 th:text="${title}"></h1><p class="sub" th:if="${!#strings.isEmpty(subtitle)}" th:text="${subtitle}"></p></div>
+      <div class="top-actions">
+        <a th:if="${page=='pantry'}" class="btn btn-ghost" href="/recipes?can_cook=1"><th:block th:utext="${@fmt.icon('recipes',16)}"></th:block><span>What can I cook?</span></a>
+        <a th:if="${page=='recipes'}" class="btn" href="/recipe-new"><th:block th:utext="${@fmt.icon('plus',16)}"></th:block><span>New recipe</span></a>
+        <a th:if="${page=='recipe' or page=='recipe-new'}" class="btn btn-ghost" href="/recipes"><th:block th:utext="${@fmt.icon('back',16)}"></th:block><span>All recipes</span></a>
+        <form th:if="${page=='lists'}" method="post" action="/lists"><th:block th:replace="~{layout :: csrf}"></th:block><input type="hidden" name="action" value="new"><button class="btn"><th:block th:utext="${@fmt.icon('plus',16)}"></th:block><span>New list</span></button></form>
+        <th:block th:if="${page=='week'}"><a class="btn btn-ghost" th:href="${daily?'/week?view=day&date='+prevDay:'/week?w='+ (offset-1)}">← Prev</a><a class="btn btn-ghost" href="/week">This week</a><a class="btn btn-ghost" th:href="${daily?'/week?view=day&date='+nextDay:'/week?w='+ (offset+1)}">Next →</a></th:block>
+      </div>
+    </header>
+    <main id="main" tabindex="-1">
+      <div id="flash-data" hidden th:attr="data-flash=${flashJson}"></div>
+      <noscript><div th:if="${message!=null}" class="alert" th:classappend="${messageType=='err'?'alert-err':'alert-ok'}" th:text="${message}"></div></noscript>
+      <th:block th:replace="~{${page} :: content}"></th:block>
+    </main>
+    <footer class="foot">COE 418 Database Systems · Grocery and Pantry Management · MariaDB + Spring Boot</footer>
+  </div>
+</div>
+<div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+<div class="modal" id="confirm" role="dialog" aria-modal="true" aria-labelledby="confirm-title" hidden>
+  <div class="modal-card"><div class="modal-ic" th:utext="${@fmt.icon('alert',22)}"></div><h3 id="confirm-title">Are you sure?</h3><p id="confirm-text"></p><div class="modal-actions"><button type="button" class="btn btn-ghost" data-confirm-no>Cancel</button><button type="button" class="btn btn-danger" data-confirm-yes>Confirm</button></div></div>
+</div><div class="loadbar" id="loadbar"></div>
+</body></html>
+<th:block th:fragment="csrf"><input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"></th:block>
+<th:block th:fragment="ingredientOptions"><option value="">Choose…</option><option th:each="i:${ingredients}" th:value="${i.ingredient_id}" th:text="${i.name+' ('+i.base_unit+')'}"></option></th:block>
