@@ -33,7 +33,7 @@ public class Accounts {
     public static boolean demoEmail(String email){return email.toLowerCase(Locale.ROOT).matches("demo\\.(admin|[1-6])@mealmate\\.test");}
     public UserAccount register(String name,String email,String password,String goal){
         name=text(name,100);email=text(email,150).toLowerCase(Locale.ROOT);
-        if(!email.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+")||demoEmail(email))throw new IllegalArgumentException("Enter a valid non-demo e-mail.");
+        if(!email.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+")||demoEmail(email))throw new IllegalArgumentException("Enter a valid e-mail address.");
         if(password==null||password.length()<8||"Pantry#2026".equals(password)||password.getBytes(java.nio.charset.StandardCharsets.UTF_8).length>72)throw new IllegalArgumentException("Password must contain at least 8 characters and at most 72 UTF-8 bytes.");
         int g=range(goal,1,10000);
         int id=db.insert("INSERT INTO user(name,email,daily_calorie_goal,password_hash) VALUES(?,?,?,?)",name,email,g,encoder.encode(password));

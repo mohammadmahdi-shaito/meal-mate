@@ -40,8 +40,10 @@ anon=requests.get(base+'/api/pantry',allow_redirects=False);check('anonymous API
 s=login('demo.1@mealmate.test','Pantry#2026')
 a=login('demo.admin@mealmate.test','Pantry#2026')
 u2=login('demo.2@mealmate.test','Pantry#2026')
-for path in ['/pantry','/recipes','/recipe?id=1','/recipe-new','/ingredients','/use-first','/week','/week?view=day','/lists','/stores','/waste','/security-demo','/security-demo?title=Hummus']:
+for path in ['/pantry','/recipes','/recipe?id=1','/recipe-new','/ingredients','/use-first','/week','/week?view=day','/lists','/stores','/waste']:
  page(s,path)
+check('former demo removed',s.get(base+'/security-demo').status_code==404)
+check('branding', 'Meal Mate' in s.get(base+'/pantry').text and 'security-demo' not in s.get(base+'/pantry').text)
 page(a,'/admin');page(a,'/stores')
 r=s.get(base+'/admin');check('admin page denied to user',r.status_code==403,r.status_code)
 r=s.post(base+'/pantry',data={'action':'discard_expired'},allow_redirects=False);check('missing CSRF denied',r.status_code==403,r.status_code)

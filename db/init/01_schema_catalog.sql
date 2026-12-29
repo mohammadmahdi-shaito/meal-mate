@@ -1,7 +1,6 @@
 -- For empty databases only. Does not DROP data.
 -- =====================================================================
 -- 01_schema.sql  -  Grocery and Pantry Management Database
--- COE 418 Database Systems, Fall 2026 (LAU)
 -- DBMS: MariaDB 10.6+   (tested on MariaDB 10.11)
 -- Creates the database and all tables from scratch.
 -- =====================================================================

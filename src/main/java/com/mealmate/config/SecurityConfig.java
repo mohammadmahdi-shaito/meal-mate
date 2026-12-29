@@ -26,7 +26,11 @@ public class SecurityConfig {
     }
     @Bean SecurityFilterChain chain(HttpSecurity http,AuthenticationProvider provider) throws Exception{
         http.authenticationProvider(provider)
-            .authorizeHttpRequests(a->a.requestMatchers("/","/login","/register","/style.css","/app.js","/favicon.ico","/error").permitAll()
+            .headers(h->h.contentSecurityPolicy(c->c.policyDirectives(
+                "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")))
+            .csrf(csrf -> csrf.ignoringRequestMatchers(new AntPathRequestMatcher("/internal/ai/tools","POST")))
+            .authorizeHttpRequests(a->a.requestMatchers(org.springframework.http.HttpMethod.POST,"/internal/ai/tools").permitAll()
+                .requestMatchers("/","/login","/register","/style.css","/app.js","/favicon.ico","/error").permitAll()
                 .requestMatchers("/admin","/api/admin/**").hasRole("ADMIN").anyRequest().authenticated())
             .formLogin(f->f.loginPage("/login").loginProcessingUrl("/login").usernameParameter("email")
                 .defaultSuccessUrl("/pantry",true).failureUrl("/login?error").permitAll())

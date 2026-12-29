@@ -32,7 +32,7 @@ public class KitchenRepository {
         return cook?result.stream().filter(r->yes(r.get("can_cook"))).toList():result;
     }
     public Map<String,Object> recipe(int id){return db.one("SELECT * FROM recipe WHERE recipe_id=? AND is_active",id);}
-    public List<Map<String,Object>> requirements(int uid,int rid,int servings){return db.rows("SELECT i.ingredient_id,i.name,i.base_unit,ri.required_quantity AS base_need,fn_usable_stock(?,ri.ingredient_id) AS have,fn_missing_qty(?,r.recipe_id,ri.ingredient_id,?) AS missing FROM recipe r JOIN recipe_ingredient ri ON ri.recipe_id=r.recipe_id JOIN ingredient i ON i.ingredient_id=ri.ingredient_id WHERE r.recipe_id=? ORDER BY missing DESC,i.name",uid,uid,servings,rid);}
+    public List<Map<String,Object>> requirements(int uid,int rid,int servings){return db.rows("SELECT i.ingredient_id,i.name,i.base_unit,ri.required_quantity AS base_need,ROUND(ri.required_quantity * ? / r.servings,2) AS required_quantity,fn_usable_stock(?,ri.ingredient_id) AS have,fn_missing_qty(?,r.recipe_id,ri.ingredient_id,?) AS missing FROM recipe r JOIN recipe_ingredient ri ON ri.recipe_id=r.recipe_id JOIN ingredient i ON i.ingredient_id=ri.ingredient_id WHERE r.recipe_id=? ORDER BY missing DESC,i.name",servings,uid,uid,servings,rid);}
     public List<Map<String,Object>> recipeSubstitutes(int uid,int rid){return db.rows("SELECT i.name AS ingredient,j.name AS substitute,j.base_unit,s.ratio,fn_usable_stock(?,j.ingredient_id) AS available FROM recipe_ingredient ri JOIN substitute s ON s.ingredient_id=ri.ingredient_id JOIN ingredient i ON i.ingredient_id=s.ingredient_id JOIN ingredient j ON j.ingredient_id=s.substitute_id WHERE ri.recipe_id=?",uid,rid);}
     public boolean canSubstitute(int uid,int rid,int servings){return yes(db.one("SELECT fn_can_cook_subst(?,?,?) AS feasible",uid,rid,servings).get("feasible"));}
     public int insertRecipe(String title,String instructions,int servings,BigDecimal calories){return db.insert("INSERT INTO recipe(title,instructions,servings,calories_per_serving) VALUES(?,?,?,?)",title,instructions,servings,calories);}
@@ -46,7 +46,24 @@ public class KitchenRepository {
     public int addMeal(int uid,LocalDate date,String type,int rid,int servings){return db.insert("INSERT INTO meal_plan(user_id,plan_date,meal_type,recipe_id,servings) VALUES(?,?,?,?,?)",uid,date,type,rid,servings);}
     public int removeMeal(int uid,int id){return db.update("DELETE FROM meal_plan WHERE user_id=? AND plan_id=?",uid,id);}
     public Map<String,Object> planMeal(int uid,int id){return db.one("SELECT recipe_id,servings,is_cooked FROM meal_plan WHERE user_id=? AND plan_id=?",uid,id);}
-    public List<Map<String,Object>> weekMissing(int uid,LocalDate from,LocalDate to){return db.rows("SELECT ri.ingredient_id,ROUND(SUM(ri.required_quantity * mp.servings / r.servings)-fn_usable_stock(?,ri.ingredient_id),2) AS missing FROM meal_plan mp JOIN recipe r ON r.recipe_id=mp.recipe_id JOIN recipe_ingredient ri ON ri.recipe_id=mp.recipe_id WHERE mp.user_id=? AND mp.plan_date BETWEEN ? AND ? AND NOT mp.is_cooked GROUP BY ri.ingredient_id HAVING missing>0",uid,uid,from,to);}
+    public List<Map<String,Object>> weekMissing(int uid,LocalDate from,LocalDate to){
+        var inventory=new com.mealmate.planning.Inventory(pantry(uid),List.of());
+        var rows=db.rows("""
+            SELECT mp.plan_date,mp.servings,r.servings base_servings,ri.ingredient_id,
+              ri.required_quantity,i.name,i.base_unit
+            FROM meal_plan mp JOIN recipe r USING(recipe_id)
+            JOIN recipe_ingredient ri ON ri.recipe_id=r.recipe_id JOIN ingredient i USING(ingredient_id)
+            WHERE mp.user_id=? AND mp.plan_date BETWEEN ? AND ? AND NOT mp.is_cooked
+            ORDER BY mp.plan_date,mp.meal_type,ri.ingredient_id
+            """,uid,from,to);
+        for(var row:rows){
+            LocalDate date=LocalDate.parse(row.get("plan_date").toString());
+            inventory.allocate(date.isBefore(LocalDate.now()) ? LocalDate.now() : date,number(row.get("ingredient_id")),
+                row.get("name").toString(),row.get("base_unit").toString(),(BigDecimal)row.get("required_quantity"),
+                number(row.get("servings")),number(row.get("base_servings")),false);
+        }
+        return inventory.shopping().stream().map(x->Map.<String,Object>of("ingredient_id",x.ingredientId(),"missing",x.quantity())).toList();
+    }
     public List<Map<String,Object>> lists(int uid){return db.rows("SELECT gl.grocery_list_id,gl.created_at,gl.is_active,COUNT(gli.ingredient_id) AS items,COALESCE(SUM(gli.purchased=FALSE),0) AS to_buy FROM grocery_list gl LEFT JOIN grocery_list_item gli ON gli.grocery_list_id=gl.grocery_list_id WHERE gl.user_id=? GROUP BY gl.grocery_list_id,gl.created_at,gl.is_active ORDER BY gl.created_at DESC,gl.grocery_list_id DESC",uid);}
     public Map<String,Object> list(int uid,int lid){return db.one("SELECT * FROM grocery_list WHERE user_id=? AND grocery_list_id=?",uid,lid);}
     public List<Map<String,Object>> listItems(int lid){return db.rows("SELECT gli.ingredient_id,i.name,i.base_unit,gli.quantity,gli.purchased FROM grocery_list_item gli JOIN ingredient i ON i.ingredient_id=gli.ingredient_id WHERE grocery_list_id=? ORDER BY purchased,i.name",lid);}
